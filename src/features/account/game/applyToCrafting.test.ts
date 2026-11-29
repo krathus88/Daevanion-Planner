@@ -92,6 +92,20 @@ describe("getOwnedItems", () => {
         })
     })
 
+    // Radiant Odyle (Bound) is a 63… id (2026-11-28): it adds to Radiant Odyle.
+    it("adds bound Odyles to their tradable Odyle", () => {
+        const snapshots = [
+            snapshot("Kryx", 20, {
+                "1": { "630610004": 5, "610610016": 2 },
+                "2": { "610610016": 3 },
+            }),
+        ]
+
+        expect(getOwnedItems(snapshots, "siel", "Kryx")).toEqual({
+            "610610016": 10,
+        })
+    })
+
     it("only counts characters on the server", () => {
         const owned = getOwnedItems(
             [

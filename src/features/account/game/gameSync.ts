@@ -34,9 +34,10 @@ import {
 // corridors; v7: one row per corridor; v8: shop purchase counts; v9: the
 // Shugo Festival shop; v10: weekly purchase limits; v11: Command quests; v12:
 // bound crafting materials and Hidden Cube keys; v13: Ludra; v14: equipped
-// gear in crafting), so each is applied once more.
-const APPLIED_KEY = "daevanion:game-applied:v14"
+// gear in crafting; v15: 63… bound materials), so each is applied once more.
+const APPLIED_KEY = "daevanion:game-applied:v15"
 const OLD_APPLIED_KEYS = [
+    "daevanion:game-applied:v14",
     "daevanion:game-applied:v13",
     "daevanion:game-applied:v12",
     "daevanion:game-applied:v11",
