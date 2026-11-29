@@ -125,6 +125,32 @@ describe("searchStatFill", () => {
         expect(now).toBeLessThan(5000)
     })
 
+    it("drops a worthless connector a later loop made unneeded", async () => {
+        // Greedy buys 0,0 to reach 0,1, then the 1-point nodes round the
+        // other side of the ring, which reach 0,1 without 0,0.
+        const ring = await searchStatFill({
+            layout: makeLayout(["###", "S.#", "###"]),
+            startKey: "1,0",
+            kept: new Set(["1,0"]),
+            route: new Set(["1,0"]),
+            budget: 7,
+            weights: new Map([
+                ["0,1", 10],
+                ["0,2", 1],
+                ["1,2", 1],
+                ["2,2", 1],
+                ["2,1", 1],
+                ["2,0", 1],
+            ]),
+            limit: tries(0),
+            onProgress: () => {},
+            onBest: () => {},
+        })
+
+        expect(ring.path.has("0,0")).toBe(false)
+        expect(ring.cost).toBe(6)
+    })
+
     it("reports progress when it ends", async () => {
         const onProgress = vi.fn()
         await searchTrap({ limit: tries(3), onProgress: onProgress }).result

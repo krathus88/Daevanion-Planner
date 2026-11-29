@@ -88,6 +88,50 @@ const dropEnds = (
     }
 }
 
+const isConnected = (path: ReadonlySet<string>, startKey: string) => {
+    const seen = new Set([startKey])
+    const queue = [startKey]
+    while (queue.length > 0) {
+        const key = queue.pop() ?? startKey
+        for (const neighbor of neighborsOf(positionOf(key))) {
+            const next = keyOf(neighbor)
+            if (path.has(next) && !seen.has(next)) {
+                seen.add(next)
+                queue.push(next)
+            }
+        }
+    }
+
+    return seen.size === path.size
+}
+
+// Removes nodes worth nothing that the route no longer needs to stay
+// connected: a connector bought early becomes one once a later branch closes
+// a loop around it, and dropping only end nodes never reaches it. True when
+// anything was removed. Kept nodes stay.
+const dropIdleConnectors = (
+    path: Set<string>,
+    kept: ReadonlySet<string>,
+    weights: ReadonlyMap<string, number>,
+    startKey: string,
+) => {
+    let removed = false
+    for (const key of [...path]) {
+        if (kept.has(key) || (weights.get(key) ?? 0) > 0) {
+            continue
+        }
+
+        path.delete(key)
+        if (isConnected(path, startKey)) {
+            removed = true
+        } else {
+            path.add(key)
+        }
+    }
+
+    return removed
+}
+
 // Spends the budget on stat value, connected to the start: the greedy fill,
 // then tries that drop part of the best route and grow it again a little
 // differently, until `limit` ends the search. Kept nodes (start, targets)
@@ -120,15 +164,22 @@ export const searchStatFill = async ({
     const maxMs = Math.max(0, limit.maxMs)
     const stallMs = limit.stallMs ?? Number.POSITIVE_INFINITY
 
+    // Grows again with the points idle connectors free up; ends since every
+    // growth adds value.
     const grow = (path: Set<string>, noise?: () => number) => {
-        return growByStatValue({
-            layout: layout,
-            route: path,
-            cost: routeCost(layout, path, startKey),
-            budget: budget,
-            weights: weights,
-            noise: noise,
-        }).path
+        let grown = path
+        do {
+            grown = growByStatValue({
+                layout: layout,
+                route: grown,
+                cost: routeCost(layout, grown, startKey),
+                budget: budget,
+                weights: weights,
+                noise: noise,
+            }).path
+        } while (dropIdleConnectors(grown, kept, weights, startKey))
+
+        return grown
     }
 
     let best = grow(new Set(route))
