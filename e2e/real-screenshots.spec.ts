@@ -49,18 +49,19 @@ test.describe("the shop check", () => {
             name: "Only show pets worth buying from these sources",
         })
 
-        // Both spirits spawn in Verteron and Altgard: counted under each.
+        // Both spirits spawn in Verteron and Altgard: counted under each. The
+        // Fire Spirit also drops in the Fire Temple.
         await expect(chips.getByRole("button")).toHaveText([
             "Verteron (2)",
             "Lower Reshanta (0)",
             "Outer Reshanta (0)",
             "Altgard (2)",
             "Not in the wild (0)",
-            "Dungeon (0)",
+            "Dungeon (1)",
             "Field boss (0)",
         ])
         await expect(
-            chips.getByRole("button", { name: "Dungeon (0)" }),
+            chips.getByRole("button", { name: "Field boss (0)" }),
         ).toBeDisabled()
 
         // Each pet's tile carries the same tags.
