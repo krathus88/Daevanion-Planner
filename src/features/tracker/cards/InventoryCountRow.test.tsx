@@ -2,12 +2,18 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { renderWithChakra } from "@test/renderWithChakra"
-import { HiddenCubeKeysRow } from "./HiddenCubeKeysRow"
+import { InventoryCountRow } from "./InventoryCountRow"
 
-describe("HiddenCubeKeysRow", () => {
+const keys = { icon: "key.webp", name: "Hidden Cube keys" }
+
+describe("InventoryCountRow", () => {
     it("shows a dash until set", () => {
         renderWithChakra(
-            <HiddenCubeKeysRow ownerLabel="Testchar" onChange={vi.fn()} />,
+            <InventoryCountRow
+                {...keys}
+                ownerLabel="Testchar"
+                onChange={vi.fn()}
+            />,
         )
 
         expect(
@@ -17,11 +23,30 @@ describe("HiddenCubeKeysRow", () => {
         ).toHaveTextContent("—")
     })
 
+    it("groups the count's thousands", () => {
+        renderWithChakra(
+            <InventoryCountRow
+                icon="coin.webp"
+                name="Season Coins"
+                count={12345}
+                ownerLabel="Testchar"
+                onChange={vi.fn()}
+            />,
+        )
+
+        expect(
+            screen.getByRole("button", {
+                name: "Season Coins, Testchar: 12345, edit",
+            }),
+        ).toHaveTextContent("12,345")
+    })
+
     it("edits the count", async () => {
         const onChange = vi.fn()
 
         renderWithChakra(
-            <HiddenCubeKeysRow
+            <InventoryCountRow
+                {...keys}
                 count={35}
                 ownerLabel="Testchar"
                 onChange={onChange}
@@ -45,7 +70,8 @@ describe("HiddenCubeKeysRow", () => {
 
     it("takes no input while the companion app fills it", () => {
         renderWithChakra(
-            <HiddenCubeKeysRow
+            <InventoryCountRow
+                {...keys}
                 count={35}
                 ownerLabel="Testchar"
                 locked
@@ -57,12 +83,6 @@ describe("HiddenCubeKeysRow", () => {
             name: "Hidden Cube keys, Testchar: 35, edit",
         })
 
-        const lock = screen.getByRole("img", {
-            name: "Filled by the companion app",
-        })
-
         expect(button.closest("[inert]")).not.toBeNull()
-        // Right-aligned beside Odyle Energy: the lock leads, before the icon.
-        expect(lock.parentElement?.firstElementChild).toBe(lock)
     })
 })

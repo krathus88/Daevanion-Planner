@@ -18,7 +18,7 @@ import { ResetCountdowns } from "./ResetCountdowns"
 import { ServerCard } from "./ServerCard"
 import type {
     CountChangeHandler,
-    CubeKeysChangeHandler,
+    ItemCountChangeHandler,
     EnergyChangeHandler,
     EntriesChangeHandler,
     IgnoredChangeHandler,
@@ -32,6 +32,7 @@ type TrackerBoardProps = {
     entries: TrackerData["entries"]
     energy: TrackerData["energy"]
     cubeKeys: TrackerData["cubeKeys"]
+    seasonCoins: TrackerData["seasonCoins"]
     notes: TrackerData["notes"]
     membership: boolean
     minimized: string[]
@@ -51,7 +52,8 @@ type TrackerBoardProps = {
     onCountChange: CountChangeHandler
     onEntriesChange: EntriesChangeHandler
     onEnergyChange: EnergyChangeHandler
-    onCubeKeysChange: CubeKeysChangeHandler
+    onCubeKeysChange: ItemCountChangeHandler
+    onSeasonCoinsChange: ItemCountChangeHandler
     onNoteChange: NoteChangeHandler
     onMinimizedChange: (owners: readonly string[], minimized: boolean) => void
     onIgnoredChange: IgnoredChangeHandler
@@ -67,6 +69,7 @@ export const TrackerBoard = ({
     entries,
     energy,
     cubeKeys,
+    seasonCoins,
     notes,
     membership,
     minimized,
@@ -82,6 +85,7 @@ export const TrackerBoard = ({
     onEntriesChange,
     onEnergyChange,
     onCubeKeysChange,
+    onSeasonCoinsChange,
     onNoteChange,
     onMinimizedChange,
     onIgnoredChange,
@@ -195,6 +199,7 @@ export const TrackerBoard = ({
                                 entries={entries[character.id]}
                                 energy={energy[character.id]}
                                 cubeKeys={cubeKeys[character.id]}
+                                seasonCoins={seasonCoins[character.id]}
                                 note={notes[character.id]}
                                 membership={membership}
                                 minimized={minimized.includes(character.id)}
@@ -210,6 +215,7 @@ export const TrackerBoard = ({
                                 onEntriesChange={onEntriesChange}
                                 onEnergyChange={onEnergyChange}
                                 onCubeKeysChange={onCubeKeysChange}
+                                onSeasonCoinsChange={onSeasonCoinsChange}
                                 onNoteChange={onNoteChange}
                                 onMinimizedChange={handleCardMinimized}
                                 onIgnoredChange={onIgnoredChange}

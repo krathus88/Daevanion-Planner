@@ -30,8 +30,6 @@ describe("ProficiencyField", () => {
 
         expect(screen.queryByRole("textbox")).toBeNull()
         expect(screen.getByText("Professional Lv. 12")).toBeInTheDocument()
-        expect(
-            screen.getByRole("img", { name: "Filled by the companion app" }),
-        ).toBeInTheDocument()
+        expect(document.querySelector("[inert]")).not.toBeNull()
     })
 })

@@ -2,6 +2,7 @@ import { STARTER_TASKS, STARTS_IGNORED } from "@tracker/config/starterTasks"
 import {
     MAX_CUBE_KEYS,
     MAX_LONG_NOTE,
+    MAX_SEASON_COINS,
     MAX_SHORT_NOTE,
     MAX_TASK_CAP,
 } from "@tracker/storage/trackerData"
@@ -207,6 +208,7 @@ export const removeCharacter = (data: TrackerData, id: string): TrackerData => {
         goalsOpen: data.goalsOpen.filter((owner) => owner !== id),
         energy: dropKey(data.energy, id),
         cubeKeys: dropKey(data.cubeKeys, id),
+        seasonCoins: dropKey(data.seasonCoins, id),
         arena: dropKey(data.arena, id),
         corridorsLeft: dropKey(data.corridorsLeft, id),
         notes: dropKey(data.notes, id),
@@ -371,6 +373,24 @@ export const setCubeKeys = (
             ...data.cubeKeys,
             [characterId]: Math.min(
                 MAX_CUBE_KEYS,
+                Math.max(0, Math.round(count)),
+            ),
+        },
+    }
+}
+
+// A character's Season Coins, kept to whole numbers within the cap.
+export const setSeasonCoins = (
+    data: TrackerData,
+    characterId: string,
+    count: number,
+): TrackerData => {
+    return {
+        ...data,
+        seasonCoins: {
+            ...data.seasonCoins,
+            [characterId]: Math.min(
+                MAX_SEASON_COINS,
                 Math.max(0, Math.round(count)),
             ),
         },

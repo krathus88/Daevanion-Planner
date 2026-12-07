@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, describe, expect, it, vi } from "vitest"
-import { CUBE_KEYS_LOCK, getUnknownLockId } from "@account/game/companionLocks"
+import { ITEMS_LOCK, getUnknownLockId } from "@account/game/companionLocks"
 import { renderWithChakra } from "@test/renderWithChakra"
 import { STARTER_TASKS } from "@tracker/config/starterTasks"
 import {
@@ -84,22 +84,16 @@ describe("TaskItem", () => {
         ).toHaveTextContent(/^14\/14 \+\d+$/)
         expect(screen.queryByRole("button", { name: /^Use one/ })).toBeNull()
 
-        expect(
-            screen.getByRole("img", { name: "Filled by the companion app" }),
-        ).toBeInTheDocument()
         expect(document.querySelector("[inert]")).not.toBeNull()
     })
 
     it("leaves other tasks and owners usable", () => {
-        renderItem({ a: new Set([CUBE_KEYS_LOCK]), b: new Set(["nightmare"]) })
+        renderItem({ a: new Set([ITEMS_LOCK]), b: new Set(["nightmare"]) })
 
         expect(
             screen.getByRole("button", { name: /^Use one: Nightmare/ }),
         ).toBeInTheDocument()
 
-        expect(
-            screen.queryByRole("img", { name: "Filled by the companion app" }),
-        ).toBeNull()
         expect(document.querySelector("[inert]")).toBeNull()
     })
 

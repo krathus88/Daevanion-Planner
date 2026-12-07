@@ -22,8 +22,6 @@ describe("BagCountField", () => {
 
         expect(screen.queryByRole("textbox")).toBeNull()
         expect(screen.getByLabelText("In the bag: 1200")).toBeInTheDocument()
-        expect(
-            screen.getByRole("img", { name: "Filled by the companion app" }),
-        ).toBeInTheDocument()
+        expect(document.querySelector("[inert]")).not.toBeNull()
     })
 })

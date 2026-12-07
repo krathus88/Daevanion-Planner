@@ -15,9 +15,9 @@ import {
 } from "./gameIds"
 
 // Ids the tracker locks besides task ids: a character's Odyle Energy and
-// Hidden Cube keys rows.
+// rows of item counts (Hidden Cube keys, Season Coins).
 export const ENERGY_LOCK = "energy"
-export const CUBE_KEYS_LOCK = "cube-keys"
+export const ITEMS_LOCK = "items"
 
 // Locked with no data yet: a shop goal (SHOP_TASKS) of a character that
 // hasn't opened that shop while the companion ran. It shows no count and
@@ -104,7 +104,7 @@ export const getCompanionLocks = (
         }
 
         if (section === "items") {
-            lock(character.id, CUBE_KEYS_LOCK)
+            lock(character.id, ITEMS_LOCK)
         }
     }
 

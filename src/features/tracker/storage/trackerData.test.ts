@@ -36,6 +36,7 @@ const DATA: TrackerData = {
     energy: { a: { period: 9, base: 400, bonus: 40 } },
     notes: { a: { short: "Alt for keys", long: "" } },
     cubeKeys: {},
+    seasonCoins: {},
     arena: {},
     corridorHolds: {},
     corridorsLeft: {},
@@ -99,6 +100,7 @@ describe("parseTrackerData", () => {
                 c: "nope",
             },
             cubeKeys: { a: 34, b: -1, c: 1.5, d: "x", e: 10000 },
+            seasonCoins: { a: 12345, b: -1, c: "x", d: 100_000_000 },
             arena: {
                 a: {
                     seen: {
@@ -124,6 +126,7 @@ describe("parseTrackerData", () => {
         expect(parsed).toEqual({
             ...DATA,
             cubeKeys: { a: 34 },
+            seasonCoins: { a: 12345 },
             declined: ["siel:kryx"],
             arena: {
                 a: { seen: { period: 5, at: 2, modes: { "2": [18, 21] } } },
@@ -309,6 +312,7 @@ describe("readTrackerData", () => {
             energy: {},
             notes: {},
             cubeKeys: {},
+            seasonCoins: {},
             arena: {},
             corridorHolds: {},
             corridorsLeft: {},

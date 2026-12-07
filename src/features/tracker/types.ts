@@ -100,6 +100,8 @@ export type TrackerData = {
     // Hidden Cube keys in each character's inventory, by character id
     // (missing: never set). Like energy, it sits on the card.
     cubeKeys: Record<string, number>
+    // Season Coins (the game's Oath Coin) each character holds, the same way.
+    seasonCoins: Record<string, number>
     // Arena records by character id, filled by the companion app: the game
     // sends lifetime wins per mode, so each week's start is kept to count it.
     arena: Record<string, ArenaRecord>

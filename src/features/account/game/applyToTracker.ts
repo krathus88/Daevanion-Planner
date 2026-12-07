@@ -4,7 +4,11 @@ import { getCorridorsUsed } from "@tracker/logic/corridors"
 import { getEnergyPeriod } from "@tracker/logic/odyleEnergy"
 import { getResetPeriods } from "@tracker/logic/resetPeriods"
 import { getTaskOwner } from "@tracker/logic/taskOwners"
-import { getTasks, setCubeKeys } from "@tracker/logic/trackerEdits"
+import {
+    getTasks,
+    setCubeKeys,
+    setSeasonCoins,
+} from "@tracker/logic/trackerEdits"
 import type {
     CorridorRecord,
     TaskCount,
@@ -30,6 +34,7 @@ import {
     getServerId,
     HIDDEN_CUBE_KEYS,
     LIMIT_TASKS,
+    OATH_COIN,
     SHOP_TASKS,
     SUPPLY_TASK,
     TASK_COUNTERS,
@@ -257,6 +262,26 @@ const applyCubeKeys = (
     }
 
     return setCubeKeys(data, character.id, count)
+}
+
+// Season Coins (Oath Coins), in the bag and Character Storage.
+const applySeasonCoins = (
+    data: TrackerData,
+    character: TrackerCharacter,
+    snapshot: GameSnapshot,
+) => {
+    if (snapshot.items === undefined) {
+        return data
+    }
+
+    let count = 0
+
+    for (const storage of [BAG_STORAGE, CHARACTER_STORAGE]) {
+        count += snapshot.items[storage]?.[OATH_COIN] ?? 0
+        count += snapshot.bound?.[storage]?.[OATH_COIN] ?? 0
+    }
+
+    return setSeasonCoins(data, character.id, count)
 }
 
 // A delivered Emergency card completes the daily supply request task.
@@ -620,7 +645,8 @@ export const applyToTracker = (
 
     const withCounters = applyCounters(data, character, snapshot)
     const withKeys = applyCubeKeys(withCounters, character, snapshot)
-    const withSupply = applySupply(withKeys, character, snapshot)
+    const withCoins = applySeasonCoins(withKeys, character, snapshot)
+    const withSupply = applySupply(withCoins, character, snapshot)
     const withDuty = applyDuty(withSupply, character, snapshot)
     const withArena = applyArena(withDuty, character, snapshot)
     const withShops = applyShops(withArena, character, snapshot)

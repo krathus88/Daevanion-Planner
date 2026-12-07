@@ -178,6 +178,7 @@ export const mergeTrackerData = (newer: unknown, older: unknown) => {
         energy: mergeEnergy(newerData.energy, olderData.energy),
         // Per character, the newer side's count.
         cubeKeys: { ...olderData.cubeKeys, ...newerData.cubeKeys },
+        seasonCoins: { ...olderData.seasonCoins, ...newerData.seasonCoins },
         arena: mergeArena(newerData.arena, olderData.arena),
         corridorHolds: mergeCorridors(
             newerData.corridorHolds,

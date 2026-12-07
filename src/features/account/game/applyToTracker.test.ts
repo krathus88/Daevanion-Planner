@@ -26,6 +26,7 @@ const data = (overrides: Partial<TrackerData> = {}): TrackerData => {
         energy: {},
         notes: {},
         cubeKeys: {},
+        seasonCoins: {},
         arena: {},
         corridorHolds: {},
         corridorsLeft: {},
@@ -109,6 +110,22 @@ describe("applyToTracker", () => {
 
         // Key: Hidden Cube (Bound), 660900003, counts too.
         expect(next.cubeKeys).toEqual({ a: 41 })
+    })
+
+    it("counts Season Coins (Oath Coins) in the bag and Character Storage", () => {
+        const next = applyToTracker(
+            data(),
+            snapshot({
+                items: {
+                    "1": { "930100019": 12000, "930100029": 7 },
+                    "15": { "930100019": 345 },
+                    "2": { "930100019": 100 },
+                },
+                itemsAt: AT,
+            }),
+        )
+
+        expect(next.seasonCoins).toEqual({ a: 12345 })
     })
 
     it("reads counters left out as 0", () => {

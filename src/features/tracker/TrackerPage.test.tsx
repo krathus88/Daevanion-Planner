@@ -55,6 +55,7 @@ const withCharacters = () => {
         energy: {},
         notes: {},
         cubeKeys: {},
+        seasonCoins: {},
         arena: {},
         corridorHolds: {},
         corridorsLeft: {},

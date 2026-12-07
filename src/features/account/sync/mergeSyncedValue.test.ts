@@ -126,6 +126,7 @@ describe("mergeSyncedValue: tracker", () => {
             energy: {},
             notes: {},
             cubeKeys: {},
+            seasonCoins: {},
             arena: {},
             corridorHolds: {},
             corridorsLeft: {},

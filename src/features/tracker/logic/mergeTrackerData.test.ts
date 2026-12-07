@@ -126,6 +126,7 @@ describe("mergeTrackerData", () => {
             energy: {},
             notes: {},
             cubeKeys: {},
+            seasonCoins: {},
             arena: {},
             corridorHolds: {},
             corridorsLeft: {},
@@ -165,6 +166,15 @@ describe("mergeTrackerData", () => {
         )
 
         expect(merged.cubeKeys).toEqual({ a: 34, b: 7 })
+    })
+
+    it("takes each character's Season Coins from the newer side", () => {
+        const merged = mergeTrackerData(
+            { seasonCoins: { a: 1200 } },
+            { seasonCoins: { a: 900, b: 50 } },
+        )
+
+        expect(merged.seasonCoins).toEqual({ a: 1200, b: 50 })
     })
 
     it("takes each character's arena record seen last", () => {

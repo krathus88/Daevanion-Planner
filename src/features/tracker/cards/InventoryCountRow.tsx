@@ -1,13 +1,14 @@
-import { HiddenCubeKey } from "@assets/tracker"
 import { Box, Button, Flex } from "@chakra-ui/react"
 import { IconImage } from "@common/IconImage"
 import { WholeNumberInput } from "@common/WholeNumberInput"
 import { Tooltip } from "@ui/tooltip"
-import { useIsWrapped } from "@tracker/hooks/useIsWrapped"
-import { useRef, useState, type ChangeEvent } from "react"
-import { CompanionLocked, CompanionLockIcon } from "@account/CompanionLocked"
+import { useState, type ChangeEvent } from "react"
+import { CompanionLocked } from "@account/CompanionLocked"
 
-type HiddenCubeKeysRowProps = {
+type InventoryCountRowProps = {
+    icon: string
+    // The item's name, plural: the icon's tooltip and the field's label.
+    name: string
     // Missing until set by hand or by the companion app.
     count?: number
     ownerLabel: string
@@ -16,19 +17,18 @@ type HiddenCubeKeysRowProps = {
     onChange: (count: number) => void
 }
 
-// Beside Odyle Energy: the Hidden Cube keys in the character's inventory, as
-// the key's icon and the count. Clicking the count edits it until focus
-// leaves the field. Locked, its lock goes before the icon while the row sits
-// right-aligned beside Odyle Energy, after the count once it wraps below.
-export const HiddenCubeKeysRow = ({
+// Beside Odyle Energy: how many of an item (Hidden Cube keys, Season Coins)
+// the character holds, as the item's icon and the count. Clicking the count
+// edits it until focus leaves the field.
+export const InventoryCountRow = ({
+    icon,
+    name,
     count,
     ownerLabel,
     locked = false,
     onChange,
-}: HiddenCubeKeysRowProps) => {
+}: InventoryCountRowProps) => {
     const [editing, setEditing] = useState(false)
-    const rowRef = useRef<HTMLDivElement>(null)
-    const wrapped = useIsWrapped(rowRef, locked)
 
     const handleEdit = () => {
         setEditing(true)
@@ -42,15 +42,13 @@ export const HiddenCubeKeysRow = ({
         onChange(Number(event.target.value || "0"))
     }
 
-    const label = `Hidden Cube keys, ${ownerLabel}`
+    const label = `${name}, ${ownerLabel}`
 
     return (
-        <Flex ref={rowRef} className="group" alignItems="center" gap="1">
-            {locked && !wrapped && <CompanionLockIcon />}
-
-            <Tooltip content="Hidden Cube keys" openDelay={300}>
+        <Flex alignItems="center" gap="1">
+            <Tooltip content={name} openDelay={300}>
                 <Box flexShrink="0">
-                    <IconImage icon={HiddenCubeKey} />
+                    <IconImage icon={icon} />
                 </Box>
             </Tooltip>
 
@@ -58,7 +56,7 @@ export const HiddenCubeKeysRow = ({
                 <WholeNumberInput
                     size="xs"
                     h="6"
-                    w="12"
+                    w="16"
                     px="1"
                     textAlign="center"
                     value={String(count ?? 0)}
@@ -68,7 +66,7 @@ export const HiddenCubeKeysRow = ({
                     onBlur={handleBlur}
                 />
             ) : (
-                <CompanionLocked locked={locked} side="outside">
+                <CompanionLocked locked={locked}>
                     <Tooltip content="Click to edit" openDelay={300}>
                         <Button
                             variant="ghost"
@@ -82,13 +80,11 @@ export const HiddenCubeKeysRow = ({
                             aria-label={`${label}: ${count ?? "not set"}, edit`}
                             onClick={handleEdit}
                         >
-                            {count ?? "—"}
+                            {count?.toLocaleString("en-US") ?? "—"}
                         </Button>
                     </Tooltip>
                 </CompanionLocked>
             )}
-
-            {locked && wrapped && <CompanionLockIcon />}
         </Flex>
     )
 }

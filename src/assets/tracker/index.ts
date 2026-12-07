@@ -5,7 +5,7 @@
 // lightness times the color), Arena 1v1 red. Duty Missions is Journal.
 // Nightmare is the wiki's Nightmare Dungeon Challenge Ticket; Command is Supply
 // Request tinted blue (faction) or purple (Abyss). Ludra is the wiki's Abyssal
-// Forge Challenge Ticket. Daevanion Crystal and Hidden Cube key are the wiki's item icons; Stigma
+// Forge Challenge Ticket. Daevanion Crystal, Hidden Cube key and Season Coin (Oath Coin) are the wiki's item icons; Stigma
 // Shard's isn't on the wiki, so it's MetaBot's (metabot.gg) item icon.
 export { default as Arena1v1 } from "./arena.webp"
 export { default as Arena5v5 } from "./arena-5v5.webp"
@@ -20,5 +20,6 @@ export { default as HiddenCubeKey } from "./hidden-cube-key.webp"
 export { default as Ludra } from "./ludra.webp"
 export { default as Nightmare } from "./nightmare.webp"
 export { default as OdyleEnergy } from "./odyle-energy.webp"
+export { default as SeasonCoin } from "./season-coin.webp"
 export { default as StigmaShard } from "./stigma-shard.webp"
 export { default as SupplyRequest } from "./supply-request.webp"

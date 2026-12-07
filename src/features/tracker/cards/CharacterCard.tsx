@@ -1,7 +1,8 @@
+import { HiddenCubeKey, SeasonCoin } from "@assets/tracker"
 import { Box, Flex, Image, Text } from "@chakra-ui/react"
 import { GlowDot } from "@common/GlowDot"
 import { CLASS_ICONS, CLASS_NAMES } from "@config/classPresets/classInfo"
-import { CUBE_KEYS_LOCK, ENERGY_LOCK } from "@account/game/companionLocks"
+import { ITEMS_LOCK, ENERGY_LOCK } from "@account/game/companionLocks"
 import { getServer } from "@timers/config/servers"
 import {
     CorridorsUnknownContext,
@@ -27,13 +28,13 @@ import type {
 } from "@tracker/types"
 import { Tooltip } from "@ui/tooltip"
 import { memo } from "react"
-import { HiddenCubeKeysRow } from "./HiddenCubeKeysRow"
+import { InventoryCountRow } from "./InventoryCountRow"
 import { NoteButton } from "./NoteButton"
 import { OdyleEnergyRow } from "./OdyleEnergyRow"
 import { TaskCard } from "./TaskCard"
 import type {
     CountChangeHandler,
-    CubeKeysChangeHandler,
+    ItemCountChangeHandler,
     EnergyChangeHandler,
     EntriesChangeHandler,
     IgnoredChangeHandler,
@@ -49,6 +50,7 @@ type CharacterCardProps = {
     entries?: Record<string, TaskEntries>
     energy?: TaskEntries
     cubeKeys?: number
+    seasonCoins?: number
     note?: CharacterNote
     // The account's membership: Odyle Energy's cap and cube cost.
     membership: boolean
@@ -70,7 +72,8 @@ type CharacterCardProps = {
     onCountChange: CountChangeHandler
     onEntriesChange: EntriesChangeHandler
     onEnergyChange: EnergyChangeHandler
-    onCubeKeysChange: CubeKeysChangeHandler
+    onCubeKeysChange: ItemCountChangeHandler
+    onSeasonCoinsChange: ItemCountChangeHandler
     onNoteChange: NoteChangeHandler
     onMinimizedChange: (owner: string, minimized: boolean) => void
     onIgnoredChange: IgnoredChangeHandler
@@ -86,6 +89,7 @@ export const CharacterCard = memo(function CharacterCard({
     entries,
     energy,
     cubeKeys,
+    seasonCoins,
     note,
     membership,
     minimized,
@@ -101,6 +105,7 @@ export const CharacterCard = memo(function CharacterCard({
     onEntriesChange,
     onEnergyChange,
     onCubeKeysChange,
+    onSeasonCoinsChange,
     onNoteChange,
     onMinimizedChange,
     onIgnoredChange,
@@ -108,7 +113,7 @@ export const CharacterCard = memo(function CharacterCard({
 }: CharacterCardProps) {
     const name = getCharacterName(character)
     const energyLocked = useIsLocked(character.id, ENERGY_LOCK)
-    const keysLocked = useIsLocked(character.id, CUBE_KEYS_LOCK)
+    const itemsLocked = useIsLocked(character.id, ITEMS_LOCK)
     const energyCap = getEnergyCap(membership)
     const groups = withCorridorView(taskGroups, corridors)
 
@@ -118,6 +123,10 @@ export const CharacterCard = memo(function CharacterCard({
 
     const handleCubeKeysChange = (count: number) => {
         onCubeKeysChange(character.id, count)
+    }
+
+    const handleSeasonCoinsChange = (count: number) => {
+        onSeasonCoinsChange(character.id, count)
     }
 
     const handleNoteSave = (next: CharacterNote) => {
@@ -138,36 +147,49 @@ export const CharacterCard = memo(function CharacterCard({
                 minimized={minimized}
                 goalsOpen={goalsOpen}
                 titleHref={getCharacterLink(character) ?? undefined}
-                // Odyle Energy and Hidden Cube keys on one line, then the
-                // note's short line, above the task boxes.
+                // Odyle Energy, then Hidden Cube keys and Season Coins on
+                // the right of one line, then the note's short line, above
+                // the task boxes.
                 top={
                     <Flex flexDir="column" gap="2">
                         <Flex
                             px="1"
                             flexWrap="wrap"
                             alignItems="center"
-                            justifyContent="space-between"
                             columnGap="4"
                             rowGap="1"
                         >
-                            <OdyleEnergyRow
-                                left={readEnergy(
-                                    energy,
-                                    periods.energy,
-                                    energyCap,
-                                )}
-                                cap={energyCap}
-                                cubeCost={getCubeCost(membership)}
-                                ownerLabel={name}
-                                locked={energyLocked}
-                                onChange={handleEnergyChange}
-                            />
+                            <Box me="auto">
+                                <OdyleEnergyRow
+                                    left={readEnergy(
+                                        energy,
+                                        periods.energy,
+                                        energyCap,
+                                    )}
+                                    cap={energyCap}
+                                    cubeCost={getCubeCost(membership)}
+                                    ownerLabel={name}
+                                    locked={energyLocked}
+                                    onChange={handleEnergyChange}
+                                />
+                            </Box>
 
-                            <HiddenCubeKeysRow
+                            <InventoryCountRow
+                                icon={HiddenCubeKey}
+                                name="Hidden Cube keys"
                                 count={cubeKeys}
                                 ownerLabel={name}
-                                locked={keysLocked}
+                                locked={itemsLocked}
                                 onChange={handleCubeKeysChange}
+                            />
+
+                            <InventoryCountRow
+                                icon={SeasonCoin}
+                                name="Season Coins"
+                                count={seasonCoins}
+                                ownerLabel={name}
+                                locked={itemsLocked}
+                                onChange={handleSeasonCoinsChange}
                             />
                         </Flex>
 

@@ -133,7 +133,7 @@ export const OdyleEnergyRow = ({
                     </Tooltip>
                 </>
             ) : (
-                <CompanionLocked locked={locked} side="end">
+                <CompanionLocked locked={locked}>
                     <Tooltip
                         content={level.hint ?? "Click to edit"}
                         openDelay={300}

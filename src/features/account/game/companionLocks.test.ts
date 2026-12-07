@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { STARTER_TASKS } from "@tracker/config/starterTasks"
 import type { TrackerCharacter, TrackerData } from "@tracker/types"
 import {
-    CUBE_KEYS_LOCK,
+    ITEMS_LOCK,
     ENERGY_LOCK,
     getCompanionLocks,
     getUnknownLockId,
@@ -66,7 +66,7 @@ describe("getCompanionLocks", () => {
                 "arena-participation",
                 "arena-wins",
                 "ascension-trial",
-                CUBE_KEYS_LOCK,
+                ITEMS_LOCK,
                 ENERGY_LOCK,
                 "ludra",
                 "nightmare",

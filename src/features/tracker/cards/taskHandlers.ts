@@ -30,7 +30,10 @@ export type EnergyChangeHandler = (
     left: EnergyLeft,
 ) => void
 
-export type CubeKeysChangeHandler = (characterId: string, count: number) => void
+export type ItemCountChangeHandler = (
+    characterId: string,
+    count: number,
+) => void
 
 export type NoteChangeHandler = (
     characterId: string,

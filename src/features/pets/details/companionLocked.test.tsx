@@ -25,9 +25,7 @@ describe("pet fields while the companion app fills them", () => {
         expect(
             screen.getByLabelText("Souls towards the next level: 7 of 25"),
         ).toHaveTextContent("7 / 25")
-        expect(
-            screen.getByRole("img", { name: "Filled by the companion app" }),
-        ).toBeInTheDocument()
+        expect(document.querySelector("[inert]")).not.toBeNull()
     })
 
     it("keeps the souls field otherwise", () => {

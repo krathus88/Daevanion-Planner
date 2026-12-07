@@ -168,6 +168,11 @@ export const SHOP_NAMES: Record<string, string> = {
 // Hidden Cube (Bound)", an item of its own.
 export const HIDDEN_CUBE_KEYS = ["630900003", "660900003"]
 
+// The plain Oath Coin, a currency kept in the bag like Kinah: the tracker's
+// Season Coins. The seasonal ones ("Oath Coin: Season 2" 930100029 and on)
+// never showed up in recordings (checked 2026-12-07).
+export const OATH_COIN = "930100019"
+
 // The supply request tab the daily task tracks.
 export const EMERGENCY_SUPPLY = 1
 

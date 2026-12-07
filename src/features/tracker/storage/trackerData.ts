@@ -42,6 +42,7 @@ const EMPTY_DATA: TrackerData = {
     ignored: {},
     energy: {},
     cubeKeys: {},
+    seasonCoins: {},
     arena: {},
     corridorHolds: {},
     corridorsLeft: {},
@@ -51,6 +52,7 @@ const EMPTY_DATA: TrackerData = {
 }
 
 export const MAX_CUBE_KEYS = 9999
+export const MAX_SEASON_COINS = 99_999_999
 
 const taskCap = wholeNumber(1, MAX_TASK_CAP)
 
@@ -204,6 +206,7 @@ const TrackerDataSchema = v.object({
     ignored: validEntries(v.pipe(itemsOf(v.string()), v.minLength(1))),
     energy: validEntries(TaskEntriesSchema),
     cubeKeys: validEntries(wholeNumber(0, MAX_CUBE_KEYS)),
+    seasonCoins: validEntries(wholeNumber(0, MAX_SEASON_COINS)),
     arena: validEntries(ArenaRecordSchema),
     corridorHolds: validEntries(CorridorRecordSchema),
     corridorsLeft: validEntries(CorridorRecordSchema),

@@ -21,6 +21,7 @@ import {
     setEntries,
     setGoalsOpen,
     setCubeKeys,
+    setSeasonCoins,
     setEnergy,
     setIgnored,
     setMembership,
@@ -170,6 +171,10 @@ export const useTrackerData = () => {
         writeTrackerData(setCubeKeys(readTrackerData(), characterId, count))
     }
 
+    const changeSeasonCoins = (characterId: string, count: number) => {
+        writeTrackerData(setSeasonCoins(readTrackerData(), characterId, count))
+    }
+
     const changeNote = (characterId: string, note: CharacterNote) => {
         writeTrackerData(setNote(readTrackerData(), characterId, note))
     }
@@ -185,6 +190,7 @@ export const useTrackerData = () => {
         tasks: tasks,
         energy: data.energy,
         cubeKeys: data.cubeKeys,
+        seasonCoins: data.seasonCoins,
         arena: data.arena,
         corridorHolds: data.corridorHolds,
         corridorsLeft: data.corridorsLeft,
@@ -202,6 +208,7 @@ export const useTrackerData = () => {
         changeMembership: changeMembership,
         changeEnergy: changeEnergy,
         changeCubeKeys: changeCubeKeys,
+        changeSeasonCoins: changeSeasonCoins,
         changeNote: changeNote,
         changeIgnored: changeIgnored,
         changeGoalsOpen: changeGoalsOpen,

@@ -17,6 +17,7 @@ import {
     restoreStarterTasks,
     setCount,
     setCubeKeys,
+    setSeasonCoins,
     setEntries,
     setEnergy,
     setGoalsOpen,
@@ -61,6 +62,7 @@ const data = (overrides: Partial<TrackerData> = {}): TrackerData => {
         energy: {},
         notes: {},
         cubeKeys: {},
+        seasonCoins: {},
         arena: {},
         corridorHolds: {},
         corridorsLeft: {},
@@ -389,6 +391,27 @@ describe("setCubeKeys", () => {
     it("is dropped with its character", () => {
         expect(
             removeCharacter(setCubeKeys(data(), "a", 3), "a").cubeKeys,
+        ).toEqual({})
+    })
+})
+
+describe("setSeasonCoins", () => {
+    it("saves a character's coins as a whole number within the cap", () => {
+        expect(setSeasonCoins(data(), "a", 12345).seasonCoins).toEqual({
+            a: 12345,
+        })
+        expect(setSeasonCoins(data(), "a", -2).seasonCoins).toEqual({ a: 0 })
+        expect(setSeasonCoins(data(), "a", 12.6).seasonCoins).toEqual({
+            a: 13,
+        })
+        expect(setSeasonCoins(data(), "a", 1e9).seasonCoins).toEqual({
+            a: 99_999_999,
+        })
+    })
+
+    it("is dropped with its character", () => {
+        expect(
+            removeCharacter(setSeasonCoins(data(), "a", 3), "a").seasonCoins,
         ).toEqual({})
     })
 })

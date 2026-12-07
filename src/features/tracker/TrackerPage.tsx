@@ -31,6 +31,7 @@ export const TrackerPage = () => {
         tasks,
         energy,
         cubeKeys,
+        seasonCoins,
         arena,
         corridorHolds,
         corridorsLeft,
@@ -53,6 +54,7 @@ export const TrackerPage = () => {
         changeMembership,
         changeEnergy,
         changeCubeKeys,
+        changeSeasonCoins,
         changeNote,
         changeIgnored,
         changeGoalsOpen,
@@ -162,6 +164,7 @@ export const TrackerPage = () => {
                                 counts={counts}
                                 energy={energy}
                                 cubeKeys={cubeKeys}
+                                seasonCoins={seasonCoins}
                                 notes={notes}
                                 membership={membership}
                                 entries={entries}
@@ -178,6 +181,7 @@ export const TrackerPage = () => {
                                 onEntriesChange={changeEntries}
                                 onEnergyChange={changeEnergy}
                                 onCubeKeysChange={changeCubeKeys}
+                                onSeasonCoinsChange={changeSeasonCoins}
                                 onNoteChange={changeNote}
                                 onMinimizedChange={changeMinimized}
                                 onIgnoredChange={changeIgnored}
