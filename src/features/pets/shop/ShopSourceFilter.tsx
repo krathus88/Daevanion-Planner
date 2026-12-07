@@ -1,5 +1,5 @@
 import { Flex, Text } from "@chakra-ui/react"
-import { SHOP_SOURCE_IDS, type ShopSourceId } from "@pets/logic/shopFilters"
+import { SHOP_SOURCE_IDS, type ShopSourceId } from "@pets/config/shopSources"
 import { ShopSourceToggle } from "./ShopSourceToggle"
 
 type ShopSourceFilterProps = {

@@ -83,6 +83,23 @@ describe("usePetCollection", () => {
         expect(result.current.hiddenLevels).toEqual([1])
     })
 
+    it("picks and drops shown sources, kept in display order", () => {
+        const result = setup()
+
+        act(() => {
+            result.current.changeSourceShown("dungeon", true)
+        })
+        act(() => {
+            result.current.changeSourceShown("verteron", true)
+        })
+        expect(result.current.shownSources).toEqual(["verteron", "dungeon"])
+
+        act(() => {
+            result.current.changeSourceShown("dungeon", false)
+        })
+        expect(result.current.shownSources).toEqual(["verteron"])
+    })
+
     it("saves its panel states", () => {
         const result = setup()
 

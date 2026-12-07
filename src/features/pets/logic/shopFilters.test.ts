@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest"
+import { SHOP_SOURCE_IDS } from "@pets/config/shopSources"
 import { makeAtlas, makeMonster, spawnsAt } from "@test/petFixture"
 import type { ShopPet } from "./shopCheck"
 import {
+    countPetSources,
     countShopSources,
+    filterPetsBySources,
     filterShopPets,
     getShopSourceName,
     getShopSources,
-    SHOP_SOURCE_IDS,
 } from "./shopFilters"
 
 // Harcon, a Krao Cave boss (petBosses.ts).
 const DUNGEON_PET_ID = 1077
+// Klaw, whose soul Draupnir's regular monsters drop (petDungeons.ts).
+const DUNGEON_MONSTER_PET_ID = 1005
 
 const fixture = makeAtlas([
     { source: "other" },
@@ -40,11 +44,16 @@ const fixture = makeAtlas([
             makeMonster(spawnsAt(0, 0, 3), { map: "verteron" }),
         ],
     },
+    { monsters: [makeMonster(spawnsAt(0, 0, 3), { map: "verteron" })] },
 ])
 const atlas = {
     ...fixture,
     pets: fixture.pets.map((pet, index) => {
-        return index === 4 ? { ...pet, id: DUNGEON_PET_ID } : pet
+        if (index === 4) {
+            return { ...pet, id: DUNGEON_PET_ID }
+        }
+
+        return index === 7 ? { ...pet, id: DUNGEON_MONSTER_PET_ID } : pet
     }),
 }
 const [
@@ -55,6 +64,7 @@ const [
     dungeon,
     fieldBoss,
     bossAndNormal,
+    dungeonMonster,
 ] = atlas.pets
 
 const items = atlas.pets.map((pet) => {
@@ -73,7 +83,14 @@ describe("getShopSources", () => {
     })
 
     it("tags dungeon bosses", () => {
-        expect(getShopSources(atlas, dungeon)).toEqual(["notWild", "dungeon"])
+        expect(getShopSources(atlas, dungeon)).toEqual(["dungeon"])
+    })
+
+    it("tags pets a dungeon's regular monsters drop", () => {
+        expect(getShopSources(atlas, dungeonMonster)).toEqual([
+            "verteron",
+            "dungeon",
+        ])
     })
 
     it("tags pets only field bosses drop", () => {
@@ -104,14 +121,34 @@ describe("getShopSourceName", () => {
 describe("countShopSources", () => {
     it("counts a pet under each of its sources", () => {
         expect(countShopSources(atlas, items)).toEqual({
-            verteron: 3,
+            verteron: 4,
             reshanta: 0,
             outerReshanta: 0,
             altgard: 2,
-            notWild: 3,
-            dungeon: 1,
+            notWild: 2,
+            dungeon: 2,
             fieldBoss: 1,
         })
+    })
+})
+
+describe("countPetSources", () => {
+    it("counts pets like countShopSources counts items", () => {
+        expect(countPetSources(atlas, atlas.pets)).toEqual(
+            countShopSources(atlas, items),
+        )
+    })
+})
+
+describe("filterPetsBySources", () => {
+    it("keeps every pet with nothing picked", () => {
+        expect(filterPetsBySources(atlas, atlas.pets, [])).toBe(atlas.pets)
+    })
+
+    it("keeps pets with any picked source", () => {
+        expect(
+            filterPetsBySources(atlas, atlas.pets, ["notWild", "fieldBoss"]),
+        ).toEqual([notWild, emptyMonster, fieldBoss])
     })
 })
 
@@ -123,7 +160,12 @@ describe("filterShopPets", () => {
     it("keeps pets with any picked source", () => {
         const kept = filterShopPets(atlas, items, ["altgard", "dungeon"])
 
-        expect(kept.map((item) => item.pet)).toEqual([oneMap, twoMaps, dungeon])
+        expect(kept.map((item) => item.pet)).toEqual([
+            oneMap,
+            twoMaps,
+            dungeon,
+            dungeonMonster,
+        ])
     })
 
     it("keeps a pet on several maps under any of them", () => {

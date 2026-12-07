@@ -2,9 +2,11 @@ import { Flex, Text } from "@chakra-ui/react"
 import { Card } from "@common/Card"
 import { SearchField } from "@common/SearchField"
 import type { PetCategoryId } from "@pets/config/petCategories"
+import type { ShopSourceId } from "@pets/config/shopSources"
 import type { Pet, PetAtlas } from "@pets/data/petAtlas"
 import { ImportDialog } from "@pets/importer/ImportDialog"
 import { LevelBadgeList } from "@pets/LevelBadgeList"
+import { getShopSourceName } from "@pets/logic/shopFilters"
 import { ShopCheckDialog } from "@pets/shop/ShopCheckDialog"
 import { CategoryFilter } from "./CategoryFilter"
 import { ListOptions } from "./ListOptions"
@@ -19,10 +21,13 @@ type PetFinderProps = {
     query: string
     category: PetCategoryId | null
     hiddenLevels: number[]
+    shownSources: ShopSourceId[]
+    sourceCounts: Record<ShopSourceId, number>
     selectedPetId?: number
     onQueryChange: (query: string) => void
     onCategoryChange: (category: PetCategoryId | null) => void
     onLevelHiddenChange: (level: number, hidden: boolean) => void
+    onSourceShownChange: (source: ShopSourceId, shown: boolean) => void
     onPetSelect: (petId: number) => void
     onLevelChange: (petId: number, level: number) => void
     onMinimize: () => void
@@ -36,14 +41,19 @@ export const PetFinder = ({
     query,
     category,
     hiddenLevels,
+    shownSources,
+    sourceCounts,
     selectedPetId,
     onQueryChange,
     onCategoryChange,
     onLevelHiddenChange,
+    onSourceShownChange,
     onPetSelect,
     onLevelChange,
     onMinimize,
 }: PetFinderProps) => {
+    const sourceNames = shownSources.map(getShopSourceName).join(", ")
+
     return (
         <Card
             pos={{ lg: "sticky" }}
@@ -75,7 +85,10 @@ export const PetFinder = ({
 
                 <ListOptions
                     hiddenLevels={hiddenLevels}
+                    shownSources={shownSources}
+                    sourceCounts={sourceCounts}
                     onLevelHiddenChange={onLevelHiddenChange}
+                    onSourceShownChange={onSourceShownChange}
                 />
             </Flex>
 
@@ -89,6 +102,12 @@ export const PetFinder = ({
 
                             <LevelBadgeList levels={hiddenLevels} />
                         </>
+                    )}
+
+                    {shownSources.length > 0 && (
+                        <Text minW="0" textStyle="caption" truncate>
+                            Only {sourceNames}
+                        </Text>
                     )}
                 </Flex>
 

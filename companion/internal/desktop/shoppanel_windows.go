@@ -33,8 +33,8 @@ type ShopPet struct {
 	// This entry was bought: drawn faded but its level and souls, with
 	// "✓ Bought" after its tags.
 	Bought bool
-	// Where it can be had (shop.Tags): its maps or notWild, dungeon,
-	// fieldBoss.
+	// Where it can be had (shop.Tags): its maps, dungeon, fieldBoss, or
+	// notWild alone.
 	Tags []string
 }
 

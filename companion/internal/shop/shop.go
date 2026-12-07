@@ -41,7 +41,8 @@ type PetItem struct {
 	// Where its soul monsters spawn: verteron, reshanta (Lower Reshanta),
 	// outerReshanta (Outer Reshanta), altgard. Empty: not in the wild.
 	Maps []string `json:"maps"`
-	// The dungeon whose boss drops its soul; empty for none.
+	// A dungeon whose boss, or else regular monsters, drop its soul; empty
+	// for none.
 	Dungeon string `json:"dungeon"`
 	// Only field bosses drop its soul in the wild.
 	FieldBoss bool `json:"fieldBoss"`
@@ -130,18 +131,19 @@ var (
 )
 
 // Tags is where a pet can be had, in Sources' order: each map its soul
-// monsters spawn on (or notWild for none), then dungeon for a dungeon boss
-// and fieldBoss when only field bosses drop it.
+// monsters spawn on, dungeon when a dungeon's boss or regular monsters drop
+// it, and fieldBoss when only field bosses drop it. notWild stands alone, for
+// a pet with none of those (user's rule).
 func Tags(item PetItem) []string {
 	tags := slices.Clone(item.Maps)
-	if len(tags) == 0 {
-		tags = []string{"notWild"}
-	}
 	if item.Dungeon != "" {
 		tags = append(tags, "dungeon")
 	}
 	if item.FieldBoss {
 		tags = append(tags, "fieldBoss")
+	}
+	if len(tags) == 0 {
+		tags = []string{"notWild"}
 	}
 	return tags
 }

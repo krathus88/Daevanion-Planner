@@ -208,6 +208,30 @@ test.describe("your collection", () => {
         expect(count).toBe(all - 1)
     })
 
+    test("the list options show only pets from picked sources", async ({
+        page,
+    }) => {
+        await page.goto("/pets")
+        await expect(page.getByText(/^\d+ shown$/)).toBeVisible()
+        await page.getByRole("button", { name: "List options" }).click()
+        await page
+            .getByRole("group", { name: "Show only pets from these sources" })
+            .getByRole("button", { name: /^Dungeon \(\d+\)$/ })
+            .click()
+        await page.keyboard.press("Escape")
+
+        const list = page.getByRole("main")
+
+        await expect(page.getByText("Only Dungeon")).toBeVisible()
+        await expect(list).toContainText("Krao Mutant")
+        await expect(list).not.toContainText(FIELD_PET)
+
+        await page.reload()
+
+        await expect(page.getByText("Only Dungeon")).toBeVisible()
+        await expect(list).not.toContainText(FIELD_PET)
+    })
+
     test("old saves still load", async ({ page }) => {
         await page.goto("/pets")
         await page.evaluate((key) => {

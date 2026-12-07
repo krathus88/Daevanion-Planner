@@ -4,8 +4,10 @@ import type { Pet } from "@pets/data/petAtlas"
 import {
     describePetSpawns,
     getBossText,
+    getDungeonText,
     getFieldBossText,
     getNoSpawnText,
+    getPetDungeons,
 } from "./petLabels"
 
 const pet = (id: number, source: Pet["source"] = "field") => {
@@ -21,6 +23,41 @@ const bossEntry = (confirmed: boolean) => {
 }
 
 const NOT_A_BOSS = 999_999_999
+// Regular dungeon monsters drop these (petDungeons.ts): Klaw in Draupnir,
+// Naga Elite Priest in Draupnir and Shattered Arkanis, Krao Mutant (no
+// open-world spawn) in Krao Cave.
+const KLAW = 1005
+const NAGA_ELITE_PRIEST = 1200
+const KRAO_MUTANT = 1028
+
+describe("getPetDungeons", () => {
+    it("lists each dungeon once, in config order", () => {
+        expect(getPetDungeons(pet(NAGA_ELITE_PRIEST))).toEqual([
+            "Draupnir",
+            "Shattered Arkanis",
+        ])
+    })
+
+    it("is empty for a pet no dungeon monster drops", () => {
+        expect(getPetDungeons(pet(NOT_A_BOSS))).toEqual([])
+    })
+})
+
+describe("getDungeonText", () => {
+    it("names one dungeon", () => {
+        expect(getDungeonText(pet(KLAW))).toBe("Draupnir dungeon")
+    })
+
+    it("names several dungeons", () => {
+        expect(getDungeonText(pet(NAGA_ELITE_PRIEST))).toBe(
+            "Draupnir, Shattered Arkanis dungeons",
+        )
+    })
+
+    it("is null for a pet no dungeon monster drops", () => {
+        expect(getDungeonText(pet(NOT_A_BOSS))).toBeNull()
+    })
+})
 
 describe("getBossText", () => {
     it("is null for a pet that isn't a boss's", () => {
@@ -72,6 +109,12 @@ describe("getNoSpawnText", () => {
     ] as const)("explains a %s pet", (source, text) => {
         expect(getNoSpawnText(pet(NOT_A_BOSS, source))).toBe(text)
     })
+
+    it("names the dungeon for a pet without open-world spawns", () => {
+        expect(getNoSpawnText(pet(KRAO_MUTANT, "other"))).toBe(
+            "Krao Cave dungeon",
+        )
+    })
 })
 
 describe("describePetSpawns", () => {
@@ -112,6 +155,12 @@ describe("describePetSpawns", () => {
 
         expect(describePetSpawns(pet(Number(entry[0])), { verteron: 2 })).toBe(
             `Verteron 2 · ${getBossText(pet(Number(entry[0])))}`,
+        )
+    })
+
+    it("adds the dungeons for a field pet their monsters drop", () => {
+        expect(describePetSpawns(pet(KLAW), { verteron: 28 })).toBe(
+            "Verteron 28 · Draupnir dungeon",
         )
     })
 })

@@ -1,5 +1,6 @@
 import { chakra } from "@chakra-ui/react"
-import { getShopSourceName, type ShopSourceId } from "@pets/logic/shopFilters"
+import { type ShopSourceId } from "@pets/config/shopSources"
+import { getShopSourceName } from "@pets/logic/shopFilters"
 
 type ShopSourceToggleProps = {
     source: ShopSourceId

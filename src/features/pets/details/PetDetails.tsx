@@ -6,17 +6,20 @@ import { MinimizeButton } from "@pets/MinimizeButton"
 import { PetIcon } from "@pets/PetIcon"
 import { PET_BOSSES } from "@pets/config/petBosses"
 import { PET_CATEGORY_NAMES } from "@pets/config/petCategories"
+import { PET_DUNGEON_MONSTERS } from "@pets/config/petDungeons"
 import type { PetMapId } from "@pets/config/petMaps"
 import type { Pet } from "@pets/data/petAtlas"
 import type { PetMapSource } from "@pets/logic/petFinder"
 import {
     getBossText,
+    getDungeonText,
     getFieldBossText,
     getNoSpawnText,
 } from "@pets/logic/petLabels"
 import type { SpotNeighbors } from "@pets/logic/spotNeighbors"
 import { LuX } from "react-icons/lu"
 import { BossSource } from "./BossSource"
+import { DungeonSource } from "./DungeonSource"
 import { MapSourceList } from "./MapSourceList"
 import { LevelPicker } from "./LevelPicker"
 import { SoulProgressField } from "./SoulProgressField"
@@ -81,12 +84,14 @@ export const PetDetails = ({
                       sources.flatMap((source) => source.monsters),
                   ),
                   bossText,
+                  getDungeonText(pet),
               ]
                   .filter(Boolean)
                   .join(" · ")
             : getNoSpawnText(pet)
 
     const boss = PET_BOSSES[pet.id]
+    const dungeonEntries = PET_DUNGEON_MONSTERS[pet.id]
 
     return (
         <Card gap="4">
@@ -156,7 +161,8 @@ export const PetDetails = ({
                     />
                 </Grid>
             ) : (
-                !boss && (
+                !boss &&
+                !dungeonEntries && (
                     <Text textStyle="hint">
                         {pet.source === "field" ? (
                             "Its soul monsters have no tracked spawns on these maps yet."
@@ -171,6 +177,13 @@ export const PetDetails = ({
             )}
 
             {boss && <BossSource boss={boss} field={pet.source === "field"} />}
+
+            {dungeonEntries && (
+                <DungeonSource
+                    entries={dungeonEntries}
+                    field={pet.source === "field"}
+                />
+            )}
         </Card>
     )
 }

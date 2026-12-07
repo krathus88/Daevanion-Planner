@@ -1,22 +1,10 @@
 import { PET_BOSSES } from "@pets/config/petBosses"
-import { PET_MAP_IDS, PET_MAPS, type PetMapId } from "@pets/config/petMaps"
+import { PET_MAP_IDS, PET_MAPS } from "@pets/config/petMaps"
+import { SHOP_SOURCE_IDS, type ShopSourceId } from "@pets/config/shopSources"
 import type { Pet, PetAtlas } from "@pets/data/petAtlas"
 import { getPetMapCounts, getPetMonsters } from "@pets/logic/petFinder"
-import { getFieldBossText } from "@pets/logic/petLabels"
+import { getFieldBossText, getPetDungeons } from "@pets/logic/petLabels"
 import type { ShopPet } from "@pets/logic/shopCheck"
-
-// Where a pet on sale can be had, like the companion's shop panel tags it
-// (its shop.Tags): each map its soul monsters spawn on (or nowhere in the
-// wild), a dungeon boss dropping its soul, and only field bosses dropping it.
-// A pet can have several.
-export type ShopSourceId = PetMapId | "notWild" | "dungeon" | "fieldBoss"
-
-export const SHOP_SOURCE_IDS: ShopSourceId[] = [
-    ...PET_MAP_IDS,
-    "notWild",
-    "dungeon",
-    "fieldBoss",
-]
 
 export const getShopSourceName = (source: ShopSourceId) => {
     switch (source) {
@@ -31,18 +19,15 @@ export const getShopSourceName = (source: ShopSourceId) => {
     }
 }
 
-// A pet's sources, in SHOP_SOURCE_IDS order.
+// A pet's sources, in SHOP_SOURCE_IDS order. "notWild" stands alone, for a
+// pet with no other source, like the companion's shop.Tags.
 export const getShopSources = (atlas: PetAtlas, pet: Pet) => {
     const counts = getPetMapCounts(atlas, pet)
     const sources: ShopSourceId[] = PET_MAP_IDS.filter((mapId) => {
         return (counts[mapId] ?? 0) > 0
     })
 
-    if (sources.length === 0) {
-        sources.push("notWild")
-    }
-
-    if (PET_BOSSES[pet.id]) {
+    if (PET_BOSSES[pet.id] || getPetDungeons(pet).length > 0) {
         sources.push("dungeon")
     }
 
@@ -50,17 +35,21 @@ export const getShopSources = (atlas: PetAtlas, pet: Pet) => {
         sources.push("fieldBoss")
     }
 
+    if (sources.length === 0) {
+        sources.push("notWild")
+    }
+
     return sources
 }
 
 // How many pets have each source (a pet counts under each of its own).
-export const countShopSources = (atlas: PetAtlas, items: ShopPet[]) => {
+export const countPetSources = (atlas: PetAtlas, pets: Pet[]) => {
     const counts = Object.fromEntries(
         SHOP_SOURCE_IDS.map((source) => [source, 0]),
     ) as Record<ShopSourceId, number>
 
-    for (const item of items) {
-        for (const source of getShopSources(atlas, item.pet)) {
+    for (const pet of pets) {
+        for (const source of getShopSources(atlas, pet)) {
             counts[source]++
         }
     }
@@ -68,7 +57,34 @@ export const countShopSources = (atlas: PetAtlas, items: ShopPet[]) => {
     return counts
 }
 
-// Keeps pets with any picked source; none picked keeps them all.
+export const countShopSources = (atlas: PetAtlas, items: ShopPet[]) => {
+    return countPetSources(
+        atlas,
+        items.map((item) => item.pet),
+    )
+}
+
+const hasAnySource = (atlas: PetAtlas, pet: Pet, sources: ShopSourceId[]) => {
+    return getShopSources(atlas, pet).some((source) => {
+        return sources.includes(source)
+    })
+}
+
+// Keeps pets with any picked source; none picked keeps them all. The pet
+// list's gear menu filters by the same sources.
+export const filterPetsBySources = (
+    atlas: PetAtlas,
+    pets: Pet[],
+    sources: ShopSourceId[],
+) => {
+    if (sources.length === 0) {
+        return pets
+    }
+
+    return pets.filter((pet) => hasAnySource(atlas, pet, sources))
+}
+
+// filterPetsBySources for the Shop check's pets on sale.
 export const filterShopPets = (
     atlas: PetAtlas,
     items: ShopPet[],
@@ -78,9 +94,5 @@ export const filterShopPets = (
         return items
     }
 
-    return items.filter((item) => {
-        return getShopSources(atlas, item.pet).some((source) => {
-            return sources.includes(source)
-        })
-    })
+    return items.filter((item) => hasAnySource(atlas, item.pet, sources))
 }

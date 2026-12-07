@@ -3,7 +3,7 @@ import { WrongScreenshotNotice } from "@common/WrongScreenshotNotice"
 import type { PetAtlas } from "@pets/data/petAtlas"
 import { BOUGHT_SOULS } from "@pets/logic/petLevels"
 import type { ShopPet, ShopSummary } from "@pets/logic/shopCheck"
-import type { ShopSourceId } from "@pets/logic/shopFilters"
+import type { ShopSourceId } from "@pets/config/shopSources"
 import { ShopPetGrid } from "./ShopPetGrid"
 import { ShopSourceFilter } from "./ShopSourceFilter"
 

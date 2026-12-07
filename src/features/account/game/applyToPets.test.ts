@@ -6,6 +6,7 @@ const COLLECTION: PetCollection = {
     levels: { "9": 1 },
     souls: { "9": 10 },
     hiddenLevels: [3],
+    shownSources: [],
     minimized: true,
     listMinimized: false,
     tipDismissed: true,

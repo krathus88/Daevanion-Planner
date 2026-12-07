@@ -1,4 +1,5 @@
 import { levelFromSouls, PET_LEVELS } from "@pets/logic/petLevels"
+import { SHOP_SOURCE_IDS, type ShopSourceId } from "@pets/config/shopSources"
 import {
     readPetCollection,
     subscribeToPetCollection,
@@ -74,6 +75,19 @@ export const usePetCollection = () => {
         })
     }
 
+    const changeSourceShown = (source: ShopSourceId, shown: boolean) => {
+        const current = readPetCollection()
+
+        writePetCollection({
+            ...current,
+            shownSources: SHOP_SOURCE_IDS.filter((item) => {
+                return item === source
+                    ? shown
+                    : current.shownSources.includes(item)
+            }),
+        })
+    }
+
     const changeMinimized = (minimized: boolean) => {
         writePetCollection({ ...readPetCollection(), minimized: minimized })
     }
@@ -93,12 +107,14 @@ export const usePetCollection = () => {
         levels: collection.levels,
         souls: collection.souls,
         hiddenLevels: collection.hiddenLevels,
+        shownSources: collection.shownSources,
         minimized: collection.minimized,
         listMinimized: collection.listMinimized,
         tipDismissed: collection.tipDismissed,
         changeLevel: changeLevel,
         changeSouls: changeSouls,
         changeLevelHidden: changeLevelHidden,
+        changeSourceShown: changeSourceShown,
         changeMinimized: changeMinimized,
         changeListMinimized: changeListMinimized,
         dismissTip: dismissTip,

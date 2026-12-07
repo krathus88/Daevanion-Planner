@@ -219,7 +219,8 @@ func TestFilters(t *testing.T) {
 	}{
 		{"dungeon", Filter{Sources: []string{"dungeon"}}, []string{"Silver Blade Rotan", "Harcon"}},
 		{"field boss", Filter{Sources: []string{"fieldBoss"}}, []string{"Elite Guardite"}},
-		{"not in the wild", Filter{Sources: []string{"notWild"}}, []string{"Harcon"}},
+		// Harcon has the dungeon: no other source, no notWild.
+		{"not in the wild", Filter{Sources: []string{"notWild"}}, nil},
 	} {
 		if got := names(Lines(bosses, nil, c.filter)); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: got %v", c.name, got)
@@ -227,7 +228,8 @@ func TestFilters(t *testing.T) {
 	}
 	for id, want := range map[int][]string{
 		534760128: {"reshanta", "outerReshanta", "dungeon"},
-		534760076: {"notWild", "dungeon"},
+		534760076: {"dungeon"},
+		534760004: {"verteron", "reshanta", "outerReshanta", "dungeon"},
 		534760207: {"verteron", "fieldBoss"},
 		534760078: {"notWild"},
 	} {

@@ -1,7 +1,7 @@
 import { Flex, Image, Text } from "@chakra-ui/react"
 import { ImportLevelLabel } from "@pets/importer/ImportLevelLabel"
 import type { ShopPet } from "@pets/logic/shopCheck"
-import type { ShopSourceId } from "@pets/logic/shopFilters"
+import type { ShopSourceId } from "@pets/config/shopSources"
 import { PetIcon } from "@pets/PetIcon"
 import { ShopBoughtToggle } from "./ShopBoughtToggle"
 import { ShopSourceTag } from "./ShopSourceTag"

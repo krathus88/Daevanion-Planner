@@ -7,6 +7,7 @@ import {
     levelFromSouls,
     PET_LEVELS,
 } from "@pets/logic/petLevels"
+import { SHOP_SOURCE_IDS, type ShopSourceId } from "@pets/config/shopSources"
 import { isRecord } from "@planner/storage/isRecord"
 
 export type PetCollection = {
@@ -17,6 +18,9 @@ export type PetCollection = {
     souls: Record<string, number>
     // Pet Insight levels whose pets the list and map leave out.
     hiddenLevels: number[]
+    // Where a pet can be had (the Shop check's sources): the list and map
+    // keep only pets from any of these; empty keeps all.
+    shownSources: ShopSourceId[]
     // The panel above the map is shrunk to one line.
     minimized: boolean
     // The pet list is folded away beside the map.
@@ -32,6 +36,7 @@ const DEFAULT_COLLECTION: PetCollection = {
     levels: {},
     souls: {},
     hiddenLevels: [],
+    shownSources: [],
     minimized: false,
     listMinimized: false,
     tipDismissed: false,
@@ -51,6 +56,17 @@ const pickHiddenLevels = (value: Record<string, unknown>) => {
 
     // Known levels only, in order, without repeats.
     return PET_LEVELS.filter((level) => stored.includes(level))
+}
+
+// Known sources only, in display order, without repeats.
+const pickShownSources = (value: Record<string, unknown>) => {
+    const stored = value.shownSources
+
+    if (!Array.isArray(stored)) {
+        return DEFAULT_COLLECTION.shownSources
+    }
+
+    return SHOP_SOURCE_IDS.filter((source) => stored.includes(source))
 }
 
 // Keys by pet id as it is now: an old placeholder id moves to the pet's real
@@ -132,6 +148,7 @@ const parse = (raw: string | null): PetCollection => {
             levels: levels,
             souls: pickSouls(value, levels),
             hiddenLevels: pickHiddenLevels(value),
+            shownSources: pickShownSources(value),
             minimized: value.minimized === true,
             listMinimized: value.listMinimized === true,
             tipDismissed: value.tipDismissed === true,

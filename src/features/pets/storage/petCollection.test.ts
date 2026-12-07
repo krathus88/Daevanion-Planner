@@ -14,6 +14,7 @@ const collection = (overrides: Partial<PetCollection> = {}): PetCollection => {
         levels: {},
         souls: {},
         hiddenLevels: [],
+        shownSources: [],
         minimized: false,
         listMinimized: false,
         tipDismissed: false,
@@ -102,6 +103,15 @@ describe("readPetCollection", () => {
         expect(readStored({ hideUnlocked: true }).hiddenLevels).toEqual([
             1, 2, 3,
         ])
+    })
+
+    it("cleans up shown sources", () => {
+        expect(
+            readStored({
+                shownSources: ["dungeon", "moon", "altgard", "dungeon"],
+            }).shownSources,
+        ).toEqual(["altgard", "dungeon"])
+        expect(readStored({ shownSources: "dungeon" }).shownSources).toEqual([])
     })
 
     it("cleans up hidden levels", () => {

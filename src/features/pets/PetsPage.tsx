@@ -21,6 +21,7 @@ import {
     getPetMapSources,
     hasMapSpawns,
 } from "@pets/logic/petFinder"
+import { countPetSources, filterPetsBySources } from "@pets/logic/shopFilters"
 import {
     getNeighborPins,
     getSpotNeighbors,
@@ -56,12 +57,14 @@ export const PetsPage = () => {
         levels,
         souls,
         hiddenLevels,
+        shownSources,
         minimized,
         listMinimized,
         tipDismissed,
         changeLevel,
         changeSouls,
         changeLevelHidden,
+        changeSourceShown,
         changeMinimized,
         changeListMinimized,
         dismissTip,
@@ -78,6 +81,7 @@ export const PetsPage = () => {
     const deferredQuery = useDeferredValue(query)
     const deferredCategory = useDeferredValue(category)
     const deferredHiddenLevels = useDeferredValue(hiddenLevels)
+    const deferredShownSources = useDeferredValue(shownSources)
     const deferredLevels = useDeferredValue(levels)
     const deferredSouls = useDeferredValue(souls)
     // Spot the map is zoomed to: a farm spot, or one of the open pet's. It
@@ -225,7 +229,7 @@ export const PetsPage = () => {
         changeListMinimized(false)
     }
 
-    const pets = filterPets(
+    const matchingPets = filterPets(
         atlas,
         {
             query: deferredQuery,
@@ -234,6 +238,9 @@ export const PetsPage = () => {
         },
         deferredLevels,
     )
+    // The gear menu's sources count the pets the other filters leave.
+    const sourceCounts = countPetSources(atlas, matchingPets)
+    const pets = filterPetsBySources(atlas, matchingPets, deferredShownSources)
     const selectedPet = atlas.pets.find((pet) => pet.id === search.pet)
     const sources = selectedPet ? getPetMapSources(atlas, selectedPet) : []
     const mostSpawnsMap = getMostSpawnsMap(sources)
@@ -406,10 +413,13 @@ export const PetsPage = () => {
                                 query={query}
                                 category={category}
                                 hiddenLevels={hiddenLevels}
+                                shownSources={shownSources}
+                                sourceCounts={sourceCounts}
                                 selectedPetId={selectedPet?.id}
                                 onQueryChange={setQuery}
                                 onCategoryChange={setCategory}
                                 onLevelHiddenChange={changeLevelHidden}
+                                onSourceShownChange={changeSourceShown}
                                 onPetSelect={handlePetSelect}
                                 onLevelChange={changeLevel}
                                 onMinimize={handleListMinimize}

@@ -4,8 +4,8 @@
 // owned). The companion's shop panel needs each such item's pet and where the
 // pet spawns in the wild. Item names come from AION 2 Hub's item database
 // (the crafting data's source, credited on the Crafting page), pets and their
-// continents from our Pet Atlas data (npm run pets:data first), dungeon
-// bosses from the Pets page's petBosses.ts. The pets
+// continents from our Pet Atlas data (npm run pets:data first), dungeons
+// from the Pets page's petBosses.ts and petDungeons.ts. The pets
 // matched by name, so a pet the Atlas only has a placeholder (negative) id
 // for keeps it: the companion can't look up its souls.
 // Downloaded pages are cached in the OS temp folder, so a rerun only fetches
@@ -21,6 +21,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import sharp from "sharp"
 import { PET_BOSSES } from "../src/features/pets/config/petBosses.ts"
+import { PET_DUNGEON_MONSTERS } from "../src/features/pets/config/petDungeons.ts"
 
 const SITE = "https://aion2hub.com"
 const SITEMAP_URL = `${SITE}/sitemap.xml`
@@ -57,7 +58,8 @@ type PetItem = {
     category: string
     icon?: string
     maps: string[]
-    // The dungeon whose boss drops its soul (petBosses.ts).
+    // A dungeon whose boss (petBosses.ts), or else regular monsters
+    // (petDungeons.ts, the first listed), drop its soul.
     dungeon?: string
     // Only field bosses drop its soul in the wild.
     fieldBoss?: boolean
@@ -215,7 +217,9 @@ const main = async () => {
             continue
         }
 
-        const dungeon = PET_BOSSES[pet.id]?.dungeon
+        const dungeon =
+            PET_BOSSES[pet.id]?.dungeon ??
+            PET_DUNGEON_MONSTERS[pet.id]?.[0]?.dungeon
 
         items.push([
             id,

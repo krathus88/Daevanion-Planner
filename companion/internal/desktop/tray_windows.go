@@ -434,10 +434,10 @@ func windowProc(hwnd, message, wParam, lParam uintptr) uintptr {
 	case t == nil:
 	case message == wmTrayIcon:
 		switch lParam & 0xffff {
-		case wmLButtonUp, wmRButtonUp:
-			if currentSettings != nil {
-				currentSettings.show(t.state())
-			}
+		case wmLButtonUp:
+			t.openSettings()
+		case wmRButtonUp:
+			t.showTrayMenu()
 		}
 		return 0
 	case message == wmWidget:

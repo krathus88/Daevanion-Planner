@@ -18,11 +18,8 @@ import { loadPetPrints, preloadPetPrints } from "@pets/importer/loadPetPrints"
 import { SHOP_LAYOUT } from "@pets/logic/cardMatching"
 import { BOUGHT_SOULS, getPetSouls, MAX_PET_SOULS } from "@pets/logic/petLevels"
 import { summarizeShop } from "@pets/logic/shopCheck"
-import {
-    countShopSources,
-    filterShopPets,
-    type ShopSourceId,
-} from "@pets/logic/shopFilters"
+import { type ShopSourceId } from "@pets/config/shopSources"
+import { countShopSources, filterShopPets } from "@pets/logic/shopFilters"
 import { Tooltip } from "@ui/tooltip"
 import { useId, useState, type ClipboardEvent } from "react"
 import { LuStore } from "react-icons/lu"
