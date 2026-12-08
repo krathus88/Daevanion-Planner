@@ -138,7 +138,10 @@ export const OdyleEnergyRow = ({
                         content={level.hint ?? "Click to edit"}
                         openDelay={300}
                     >
+                        {/* Block level, so the companion lock's wrapper has
+                        no line box to drop it below the icon's center. */}
                         <Button
+                            display="flex"
                             variant="ghost"
                             size="xs"
                             h="6"

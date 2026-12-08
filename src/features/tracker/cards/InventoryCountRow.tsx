@@ -45,7 +45,7 @@ export const InventoryCountRow = ({
     const label = `${name}, ${ownerLabel}`
 
     return (
-        <Flex alignItems="center" gap="1">
+        <Flex alignItems="center">
             <Tooltip content={name} openDelay={300}>
                 <Box flexShrink="0">
                     <IconImage icon={icon} />
@@ -68,7 +68,10 @@ export const InventoryCountRow = ({
             ) : (
                 <CompanionLocked locked={locked}>
                     <Tooltip content="Click to edit" openDelay={300}>
+                        {/* Block level, so the companion lock's wrapper has
+                        no line box to drop it below the icon's center. */}
                         <Button
+                            display="flex"
                             variant="ghost"
                             size="xs"
                             h="6"
