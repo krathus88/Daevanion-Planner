@@ -2,6 +2,7 @@ import type { NewGameCharacter } from "@account/game/gameCharacters"
 import { ARENA_TASKS } from "@account/game/gameIds"
 import { reapplyGameSnapshot } from "@account/game/gameSync"
 import { requestPersistentStorage } from "@planner/storage/persistStorage"
+import { setSharedIgnored } from "@tracker/logic/sharedIgnored"
 import type { EntriesLeft } from "@tracker/logic/taskEntries"
 import type { EnergyLeft } from "@tracker/logic/odyleEnergy"
 import {
@@ -37,7 +38,7 @@ import {
     subscribeToTrackerData,
     writeTrackerData,
 } from "@tracker/storage/trackerData"
-import type { CharacterNote, TrackerTask } from "@tracker/types"
+import type { CharacterNote, TrackerData, TrackerTask } from "@tracker/types"
 import { useSyncExternalStore } from "react"
 import { useSharedCorridorHolds } from "./useSharedCorridorHolds"
 
@@ -156,6 +157,26 @@ export const useTrackerData = () => {
         writeTrackerData(setIgnored(readTrackerData(), owner, taskId, ignored))
     }
 
+    // On another member's shared character, saved as the user's own choice.
+    const changeSharedIgnored = (
+        sharerId: string,
+        sharerIgnored: TrackerData["ignored"],
+        owner: string,
+        taskId: string,
+        ignored: boolean,
+    ) => {
+        writeTrackerData(
+            setSharedIgnored(
+                readTrackerData(),
+                sharerId,
+                sharerIgnored,
+                owner,
+                taskId,
+                ignored,
+            ),
+        )
+    }
+
     const changeEnergy = (
         characterId: string,
         period: number,
@@ -202,6 +223,7 @@ export const useTrackerData = () => {
         minimized: data.minimized,
         goalsOpen: data.goalsOpen,
         ignored: data.ignored,
+        sharedIgnored: data.sharedIgnored,
         usesStarterTasks: data.tasks === null,
         removedPresets: getRemovedPresets(data),
         changeMinimized: changeMinimized,
@@ -211,6 +233,7 @@ export const useTrackerData = () => {
         changeSeasonCoins: changeSeasonCoins,
         changeNote: changeNote,
         changeIgnored: changeIgnored,
+        changeSharedIgnored: changeSharedIgnored,
         changeGoalsOpen: changeGoalsOpen,
         changeCount: changeCount,
         confirmArena: confirmArena,

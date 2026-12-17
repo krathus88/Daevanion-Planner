@@ -59,6 +59,7 @@ const data = (overrides: Partial<TrackerData> = {}): TrackerData => {
         minimized: [],
         goalsOpen: [],
         ignored: {},
+        sharedIgnored: {},
         energy: {},
         notes: {},
         cubeKeys: {},

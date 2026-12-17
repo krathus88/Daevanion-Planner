@@ -6,7 +6,7 @@ import { createContext, useContext } from "react"
 export const CompanionLocksContext = createContext<CompanionLocks>({})
 
 // Another member's shared characters: everything shows as if locked, with
-// no ignore toggles or note button.
+// no note button; ignoring a task stays (the viewer's own choice).
 export const ReadOnlyContext = createContext(false)
 
 export const useReadOnly = () => {

@@ -123,6 +123,7 @@ describe("mergeSyncedValue: tracker", () => {
             minimized: [],
             goalsOpen: [],
             ignored: {},
+            sharedIgnored: {},
             energy: {},
             notes: {},
             cubeKeys: {},

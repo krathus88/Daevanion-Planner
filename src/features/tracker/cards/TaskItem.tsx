@@ -220,13 +220,11 @@ export const TaskItem = ({
                 )}
             </Flex>
 
-            {!readOnly && (
-                <IgnoreToggle
-                    ignored={ignored}
-                    label={label}
-                    onChange={handleIgnoredChange}
-                />
-            )}
+            <IgnoreToggle
+                ignored={ignored}
+                label={label}
+                onChange={handleIgnoredChange}
+            />
         </Flex>
     )
 }

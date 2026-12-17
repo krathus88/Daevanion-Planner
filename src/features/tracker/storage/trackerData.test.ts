@@ -33,6 +33,7 @@ const DATA: TrackerData = {
     minimized: ["a"],
     goalsOpen: ["a"],
     ignored: { a: ["t"] },
+    sharedIgnored: { ashe: { a: { t: false, u: true } } },
     energy: { a: { period: 9, base: 400, bonus: 40 } },
     notes: { a: { short: "Alt for keys", long: "" } },
     cubeKeys: {},
@@ -89,6 +90,10 @@ describe("parseTrackerData", () => {
             minimized: ["a", 3, null],
             goalsOpen: ["a", 7],
             ignored: { a: ["t", 4], b: "nope", c: [] },
+            sharedIgnored: {
+                ashe: { a: { t: false, u: true, v: "x" }, b: 4 },
+                fore: "no",
+            },
             energy: {
                 a: { period: 9, base: 400, bonus: 40 },
                 b: { period: 9, base: -1, bonus: 0 },
@@ -309,6 +314,7 @@ describe("readTrackerData", () => {
             minimized: [],
             goalsOpen: [],
             ignored: {},
+            sharedIgnored: {},
             energy: {},
             notes: {},
             cubeKeys: {},

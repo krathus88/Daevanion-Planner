@@ -175,6 +175,7 @@ export const mergeTrackerData = (newer: unknown, older: unknown) => {
         minimized: newerData.minimized,
         goalsOpen: newerData.goalsOpen,
         ignored: newerData.ignored,
+        sharedIgnored: newerData.sharedIgnored,
         energy: mergeEnergy(newerData.energy, olderData.energy),
         // Per character, the newer side's count.
         cubeKeys: { ...olderData.cubeKeys, ...newerData.cubeKeys },

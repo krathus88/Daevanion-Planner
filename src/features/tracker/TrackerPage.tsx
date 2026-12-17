@@ -63,6 +63,8 @@ export const TrackerPage = () => {
         changeSeasonCoins,
         changeNote,
         changeIgnored,
+        sharedIgnored,
+        changeSharedIgnored,
         changeGoalsOpen,
         createCharacter,
         changeCharacter,
@@ -214,6 +216,8 @@ export const TrackerPage = () => {
                     seeing={shareGroups.seeing}
                     trackers={sharedTrackers}
                     periods={periods}
+                    ignored={sharedIgnored}
+                    onIgnoredChange={changeSharedIgnored}
                 />
             </Flex>
 

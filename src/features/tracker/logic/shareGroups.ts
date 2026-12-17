@@ -93,3 +93,15 @@ export const getReverseShare = (
         }) ?? null
     )
 }
+
+// A shared board's minimized cards or open One-off boxes (page state, by
+// owner) with these owners added or taken out.
+export const setListed = (
+    list: readonly string[],
+    owners: readonly string[],
+    listed: boolean,
+) => {
+    const others = list.filter((owner) => !owners.includes(owner))
+
+    return listed ? [...others, ...owners] : others
+}

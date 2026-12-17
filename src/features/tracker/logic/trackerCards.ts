@@ -78,6 +78,18 @@ export const getCardOwners = (
     return owners
 }
 
+// Every card's owner on a board with these tasks: what Minimize all folds.
+export const getBoardOwners = (
+    characters: readonly TrackerCharacter[],
+    tasks: readonly TrackerTask[],
+) => {
+    return getCardOwners(
+        characters,
+        getTaskGroups(tasks, true).length > 0,
+        getTaskGroups(tasks, false).length > 0,
+    )
+}
+
 // A card's tasks by reset: the shared ones for a server card, the rest for
 // a character card. Resets with none are left out.
 export const getTaskGroups = (

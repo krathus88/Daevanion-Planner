@@ -113,6 +113,15 @@ describe("mergeTrackerData", () => {
         ).toEqual(["a"])
     })
 
+    it("takes ignore choices on shared characters from the newer side", () => {
+        expect(
+            mergeTrackerData(
+                { sharedIgnored: { ashe: { a: { x: true } } } },
+                { sharedIgnored: { fore: { b: { y: false } } } },
+            ).sharedIgnored,
+        ).toEqual({ ashe: { a: { x: true } } })
+    })
+
     it("drops what doesn't parse", () => {
         expect(mergeTrackerData("broken", null)).toEqual({
             characters: [],
@@ -123,6 +132,7 @@ describe("mergeTrackerData", () => {
             minimized: [],
             goalsOpen: [],
             ignored: {},
+            sharedIgnored: {},
             energy: {},
             notes: {},
             cubeKeys: {},

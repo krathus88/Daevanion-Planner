@@ -1,5 +1,5 @@
 import { getCharacterGear } from "@account/game/gameCharacters"
-import { Button, Flex } from "@chakra-ui/react"
+import { Flex } from "@chakra-ui/react"
 import { CardGrid } from "@common/CardGrid"
 import { getCardWeight } from "@tracker/logic/cardWeights"
 import { getCorridorView, withCorridorView } from "@tracker/logic/corridors"
@@ -12,8 +12,8 @@ import {
 } from "@tracker/logic/trackerCards"
 import { getServerOwner } from "@tracker/logic/taskOwners"
 import type { TrackerCharacter, TrackerData, TrackerTask } from "@tracker/types"
-import { LuChevronsDownUp, LuChevronsUpDown } from "react-icons/lu"
 import { CharacterCard } from "./CharacterCard"
+import { MinimizeAllButton } from "./MinimizeAllButton"
 import { ResetCountdowns } from "./ResetCountdowns"
 import { ServerCard } from "./ServerCard"
 import type {
@@ -49,8 +49,9 @@ type TrackerBoardProps = {
     playingId?: string
     // Item levels and power scores the companion app sent (readGameGear).
     gear?: string
-    // The reset countdowns above the cards (a shared board leaves them out).
-    countdowns?: boolean
+    // The reset countdowns and Minimize all above the cards (a shared board
+    // puts Minimize all on its section's title line instead).
+    controls?: boolean
     onCountChange: CountChangeHandler
     onEntriesChange: EntriesChangeHandler
     onEnergyChange: EnergyChangeHandler
@@ -83,7 +84,7 @@ export const TrackerBoard = ({
     periods,
     playingId,
     gear = "",
-    countdowns = true,
+    controls = true,
     onCountChange,
     onEntriesChange,
     onEnergyChange,
@@ -144,25 +145,21 @@ export const TrackerBoard = ({
 
     return (
         <Flex flexDir="column" gap="6">
-            <Flex
-                flexWrap="wrap"
-                alignItems="center"
-                justifyContent="space-between"
-                gap="3"
-            >
-                {countdowns && <ResetCountdowns />}
-
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    // Alone on its line, it stays on the right.
-                    ms={countdowns ? undefined : "auto"}
-                    onClick={handleToggleAll}
+            {controls && (
+                <Flex
+                    flexWrap="wrap"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    gap="3"
                 >
-                    {allMinimized ? <LuChevronsUpDown /> : <LuChevronsDownUp />}
-                    {allMinimized ? "Expand all" : "Minimize all"}
-                </Button>
-            </Flex>
+                    <ResetCountdowns />
+
+                    <MinimizeAllButton
+                        allMinimized={allMinimized}
+                        onClick={handleToggleAll}
+                    />
+                </Flex>
+            )}
 
             {sharedGroups.length > 0 &&
                 serverGroups.map((group) => {

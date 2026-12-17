@@ -23,6 +23,7 @@ const data = (overrides: Partial<TrackerData> = {}): TrackerData => {
         minimized: [],
         goalsOpen: [],
         ignored: {},
+        sharedIgnored: {},
         energy: {},
         notes: {},
         cubeKeys: {},
@@ -112,14 +113,14 @@ describe("applyToTracker", () => {
         expect(next.cubeKeys).toEqual({ a: 41 })
     })
 
-    it("counts Season Coins (Oath Coins) in the bag and Character Storage", () => {
+    it("counts Season Coins (Season 2 Oath Coins) in the bag and Character Storage", () => {
         const next = applyToTracker(
             data(),
             snapshot({
                 items: {
-                    "1": { "930100019": 12000, "930100029": 7 },
-                    "15": { "930100019": 345 },
-                    "2": { "930100019": 100 },
+                    "1": { "930100029": 12000, "930100019": 7 },
+                    "15": { "930100029": 345 },
+                    "2": { "930100029": 100 },
                 },
                 itemsAt: AT,
             }),

@@ -95,6 +95,10 @@ export type TrackerData = {
     // Task ids each owner skips for good: still shown, dimmed, and left out
     // of the progress.
     ignored: Record<string, string[]>
+    // The user's own ignore choices on other members' shared characters: by
+    // the sharer's user id, then owner (as in ignored), then task id; true
+    // ignores the task, false shows one the sharer ignores.
+    sharedIgnored: Record<string, Record<string, Record<string, boolean>>>
     // Odyle Energy by character id (not a task: it sits on the card itself).
     energy: Record<string, TaskEntries>
     // Hidden Cube keys in each character's inventory, by character id

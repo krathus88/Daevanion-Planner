@@ -6,6 +6,7 @@ import {
     getShareGroups,
     isDiscordId,
     setCharacterHidden,
+    setListed,
 } from "./shareGroups"
 
 const share = (
@@ -93,5 +94,12 @@ describe("isDiscordId", () => {
         ["", false],
     ])("%j is a Discord id: %s", (text, valid) => {
         expect(isDiscordId(text)).toBe(valid)
+    })
+})
+
+describe("setListed", () => {
+    it("adds owners once and takes them out", () => {
+        expect(setListed(["a", "b"], ["b", "c"], true)).toEqual(["a", "b", "c"])
+        expect(setListed(["a", "b"], ["b"], false)).toEqual(["a"])
     })
 })

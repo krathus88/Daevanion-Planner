@@ -390,6 +390,30 @@ describe("Section", () => {
             ),
         ).toBeInTheDocument()
     })
+
+    it("puts an action on the title line, outside the toggle", async () => {
+        const user = userEvent.setup()
+        const onAction = vi.fn()
+
+        renderWithChakra(
+            <Section
+                title="Saved"
+                defaultOpen
+                action={<button onClick={onAction}>Act</button>}
+            >
+                Content
+            </Section>,
+        )
+
+        const toggle = screen.getByRole("button", { name: /Saved/ })
+
+        expect(within(toggle).queryByRole("button", { name: "Act" })).toBeNull()
+
+        await user.click(screen.getByRole("button", { name: "Act" }))
+
+        expect(onAction).toHaveBeenCalledOnce()
+        expect(toggle).toHaveAttribute("aria-expanded", "true")
+    })
 })
 
 describe("ProgressBar", () => {

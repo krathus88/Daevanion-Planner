@@ -52,6 +52,7 @@ const withCharacters = () => {
         minimized: [],
         goalsOpen: [],
         ignored: START_IGNORED,
+        sharedIgnored: {},
         energy: {},
         notes: {},
         cubeKeys: {},

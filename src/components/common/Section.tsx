@@ -11,6 +11,9 @@ type SectionProps = {
     defaultOpen?: boolean
     count?: number
     aside?: ReactNode
+    // A control on the title line, beside the toggle rather than in it (a
+    // button can't sit inside the toggle's button).
+    action?: ReactNode
     onOpenChange?: (open: boolean) => void
 }
 
@@ -22,11 +25,29 @@ export const Section = ({
     defaultOpen,
     count,
     aside,
+    action,
     onOpenChange,
 }: SectionProps) => {
     const handleOpenChange = (details: Collapsible.OpenChangeDetails) => {
         onOpenChange?.(details.open)
     }
+
+    const trigger = (
+        <Collapsible.Trigger flex="1">
+            <Collapsible.Indicator>
+                <LuChevronRight
+                    size={variant === "sub" || variant === "nested" ? 14 : 16}
+                />
+            </Collapsible.Indicator>
+
+            <Text flex="1">
+                {title}
+                {count !== undefined && count > 0 && ` · ${count}`}
+            </Text>
+
+            {aside}
+        </Collapsible.Trigger>
+    )
 
     return (
         <Collapsible.Root
@@ -35,22 +56,15 @@ export const Section = ({
             defaultOpen={defaultOpen}
             onOpenChange={handleOpenChange}
         >
-            <Collapsible.Trigger>
-                <Collapsible.Indicator>
-                    <LuChevronRight
-                        size={
-                            variant === "sub" || variant === "nested" ? 14 : 16
-                        }
-                    />
-                </Collapsible.Indicator>
+            {action ? (
+                <Flex alignItems="center" gap="2" pe="3">
+                    {trigger}
 
-                <Text flex="1">
-                    {title}
-                    {count !== undefined && count > 0 && ` · ${count}`}
-                </Text>
-
-                {aside}
-            </Collapsible.Trigger>
+                    {action}
+                </Flex>
+            ) : (
+                trigger
+            )}
 
             <Collapsible.Content>
                 <Flex flexDir="column" gap="3">
