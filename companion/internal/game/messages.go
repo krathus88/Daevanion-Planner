@@ -954,9 +954,10 @@ type PurchaseLimit struct {
 
 // ParsePurchaseLimits reads 8e56: u16 0, u8 n, n x (u32 limit id, u32 count,
 // u64 reset time ms). A server-wide limit's count is the server's, read on
-// any of its characters. Ids 1209 and 1210 are the Odyle Energy shop items,
+// any of its characters. Ids 1209 and 1210 were the Odyle Energy shop items,
 // 4 a week per character and 16 per server (2026-11-18 recording: Kryx bought
-// 2 and 1, Krathus then read 0 and 1); the site maps them to tasks.
+// 2 and 1, Krathus then read 0 and 1); since the 2026-12-16 patch they are
+// 100339 and 100340. The site maps them to tasks.
 func ParsePurchaseLimits(body []byte) (map[uint32]PurchaseLimit, bool) {
 	r := newReader(body)
 	r.skip(2)

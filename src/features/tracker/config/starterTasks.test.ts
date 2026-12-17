@@ -151,8 +151,8 @@ describe("STARTER_TASKS", () => {
         ).toEqual([
             ["Daevanion Crystals", "Nightmare", 50, false],
             ["Daevanion Crystals", "Shugo Festival", 50, false],
-            ["Stigma Shards", "Nightmare", 50, false],
-            ["Stigma Shards", "Shugo Festival", 50, false],
+            ["Stigma Shards", "Nightmare", 70, false],
+            ["Stigma Shards", "Shugo Festival", 70, false],
             ["Stigma Shards", "Abyss", 200, false],
             ["Stigma Shards", "Wind Breeze Merchant", 20, false],
         ])

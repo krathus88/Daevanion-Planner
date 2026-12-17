@@ -109,12 +109,15 @@ describe("renameOldPresets", () => {
 })
 
 describe("raiseOldCaps", () => {
-    it("lifts the shard goals saved at 35 to 50, keeping caps the user changed", () => {
+    it("lifts the shard goals saved at 35 or 50 to 70, keeping caps the user changed", () => {
         const nightmare = { ...getStarter("shards-nightmare"), cap: 35 }
-        const shugo = { ...getStarter("shards-shugo"), cap: 40 }
+        const shugo = { ...getStarter("shards-shugo"), cap: 50 }
+        const changed = { ...getStarter("shards-shugo"), cap: 40 }
 
         expect(
-            raiseOldCaps([nightmare, shugo, own]).map((task) => task.cap),
-        ).toEqual([50, 40, 1])
+            raiseOldCaps([nightmare, shugo, changed, own]).map(
+                (task) => task.cap,
+            ),
+        ).toEqual([70, 70, 40, 1])
     })
 })

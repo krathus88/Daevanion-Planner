@@ -142,10 +142,10 @@ describe("getCompanionLocks", () => {
     })
 
     it("locks the Odyle shop tasks whose limit it has", () => {
-        expect(locked(["1301:Kryx:limits.1209"])).toEqual({
+        expect(locked(["1301:Kryx:limits.100339"])).toEqual({
             a: ["odyle-shop"],
         })
-        expect(locked(["1301:Kryx:limits.1210"])).toEqual({
+        expect(locked(["1301:Kryx:limits.100340"])).toEqual({
             "server:siel": ["odyle-shop-server"],
         })
     })

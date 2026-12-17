@@ -226,7 +226,7 @@ export const STARTER_TASKS: readonly TrackerTask[] = [
         name: "Stigma Shards",
         subtitle: "Nightmare",
         reset: "once",
-        cap: 50,
+        cap: 70,
         shared: false,
     },
     {
@@ -234,7 +234,7 @@ export const STARTER_TASKS: readonly TrackerTask[] = [
         name: "Stigma Shards",
         subtitle: "Shugo Festival",
         reset: "once",
-        cap: 50,
+        cap: 70,
         shared: false,
     },
     {

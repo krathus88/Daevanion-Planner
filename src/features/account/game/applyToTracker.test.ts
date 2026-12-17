@@ -654,7 +654,7 @@ describe("applyToTracker", () => {
         const week = getResetPeriods(AT).weekly
         const bought = (server: number, own: number, at = AT) => {
             return snapshot({
-                limits: { "1209": [own, at], "1210": [server, at] },
+                limits: { "100339": [own, at], "100340": [server, at] },
                 limitsAt: at,
             })
         }
