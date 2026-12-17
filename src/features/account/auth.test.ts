@@ -120,6 +120,18 @@ describe("auth state", () => {
 
         expect(auth.readAuth()).toMatchObject({ name: name })
     })
+
+    it.each([
+        [{ provider_id: "123", sub: "x" }, "123"],
+        [{ sub: "456" }, "456"],
+        [{}, null],
+    ])("reads the Discord id from %j", async (metadata, id) => {
+        const auth = await load()
+
+        await emit(auth, session(metadata), "signedIn")
+
+        expect(auth.readAuth()).toMatchObject({ discordId: id })
+    })
 })
 
 describe("a refused login", () => {

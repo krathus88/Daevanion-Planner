@@ -36,6 +36,7 @@ const SIGNED_IN: AuthState = {
     status: "signedIn",
     userId: "u",
     name: "Krathus",
+    discordId: "1",
     isReporter: false,
 }
 

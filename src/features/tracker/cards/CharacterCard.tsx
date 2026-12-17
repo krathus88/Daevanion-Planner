@@ -7,6 +7,7 @@ import { getServer } from "@timers/config/servers"
 import {
     CorridorsUnknownContext,
     useIsLocked,
+    useReadOnly,
 } from "@tracker/context/companionLocks"
 import { getCharacterLink } from "@tracker/logic/characterLink"
 import { getCharacterName } from "@tracker/logic/characterName"
@@ -112,6 +113,7 @@ export const CharacterCard = memo(function CharacterCard({
     onGoalsOpenChange,
 }: CharacterCardProps) {
     const name = getCharacterName(character)
+    const readOnly = useReadOnly()
     const energyLocked = useIsLocked(character.id, ENERGY_LOCK)
     const itemsLocked = useIsLocked(character.id, ITEMS_LOCK)
     const energyCap = getEnergyCap(membership)
@@ -209,11 +211,13 @@ export const CharacterCard = memo(function CharacterCard({
                     </Flex>
                 }
                 titleAction={
-                    <NoteButton
-                        ownerLabel={name}
-                        note={note}
-                        onSave={handleNoteSave}
-                    />
+                    !readOnly && (
+                        <NoteButton
+                            ownerLabel={name}
+                            note={note}
+                            onSave={handleNoteSave}
+                        />
+                    )
                 }
                 icon={
                     <Box pos="relative" flexShrink="0">

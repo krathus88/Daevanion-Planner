@@ -10,7 +10,9 @@ import {
     type HTMLChakraProps,
 } from "@chakra-ui/react"
 import type { PlannerLocation } from "@planner/storage/plannerLocation"
+import { GlowDot } from "@common/GlowDot"
 import { Link as RouterLink } from "@tanstack/react-router"
+import { useShareRequestCount } from "@tracker/hooks/useShareRequestCount"
 import { useState } from "react"
 import { LuMenu, LuX } from "react-icons/lu"
 import { BrandMark } from "./BrandMark"
@@ -28,6 +30,7 @@ export const NavDrawer = ({
     ...props
 }: NavDrawerProps) => {
     const auth = useAuth()
+    const shareRequests = useShareRequestCount()
     const isPhone =
         useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false
     const [open, setOpen] = useState(false)
@@ -72,12 +75,20 @@ export const NavDrawer = ({
                     {...props}
                 >
                     <Flex
+                        pos="relative"
                         boxSize="8"
                         flexShrink="0"
                         alignItems="center"
                         justifyContent="center"
                     >
                         <LuMenu />
+
+                        {/* Sharing requests wait on the Tracker page. */}
+                        {shareRequests > 0 && (
+                            <Flex pos="absolute" top="1" right="1">
+                                <GlowDot />
+                            </Flex>
+                        )}
                     </Flex>
 
                     <BrandMark />
@@ -138,6 +149,7 @@ export const NavDrawer = ({
                                 >
                                     <RouterLink to="/tracker">
                                         Tracker
+                                        {shareRequests > 0 && <GlowDot />}
                                     </RouterLink>
                                 </NavDrawerLink>
 

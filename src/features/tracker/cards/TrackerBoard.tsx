@@ -49,6 +49,8 @@ type TrackerBoardProps = {
     playingId?: string
     // Item levels and power scores the companion app sent (readGameGear).
     gear?: string
+    // The reset countdowns above the cards (a shared board leaves them out).
+    countdowns?: boolean
     onCountChange: CountChangeHandler
     onEntriesChange: EntriesChangeHandler
     onEnergyChange: EnergyChangeHandler
@@ -81,6 +83,7 @@ export const TrackerBoard = ({
     periods,
     playingId,
     gear = "",
+    countdowns = true,
     onCountChange,
     onEntriesChange,
     onEnergyChange,
@@ -147,9 +150,15 @@ export const TrackerBoard = ({
                 justifyContent="space-between"
                 gap="3"
             >
-                <ResetCountdowns />
+                {countdowns && <ResetCountdowns />}
 
-                <Button variant="ghost" size="sm" onClick={handleToggleAll}>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    // Alone on its line, it stays on the right.
+                    ms={countdowns ? undefined : "auto"}
+                    onClick={handleToggleAll}
+                >
                     {allMinimized ? <LuChevronsUpDown /> : <LuChevronsDownUp />}
                     {allMinimized ? "Expand all" : "Minimize all"}
                 </Button>

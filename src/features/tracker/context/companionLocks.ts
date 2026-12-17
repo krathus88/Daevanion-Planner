@@ -5,8 +5,18 @@ import { createContext, useContext } from "react"
 // fields show the game's value and take no input.
 export const CompanionLocksContext = createContext<CompanionLocks>({})
 
+// Another member's shared characters: everything shows as if locked, with
+// no ignore toggles or note button.
+export const ReadOnlyContext = createContext(false)
+
+export const useReadOnly = () => {
+    return useContext(ReadOnlyContext)
+}
+
 export const useIsLocked = (owner: string, id: string) => {
-    return useContext(CompanionLocksContext)[owner]?.has(id) ?? false
+    const locks = useContext(CompanionLocksContext)
+
+    return useReadOnly() || (locks[owner]?.has(id) ?? false)
 }
 
 // Arena tasks whose count this week can't be worked out (owner → task ids,

@@ -1,6 +1,8 @@
 import { Flex, type FlexProps } from "@chakra-ui/react"
+import { GlowDot } from "@common/GlowDot"
 import { NavTab } from "@common/NavTab"
 import { Link as RouterLink } from "@tanstack/react-router"
+import { useShareRequestCount } from "@tracker/hooks/useShareRequestCount"
 import type { SitePage } from "./sitePage"
 
 type PageNavProps = FlexProps & {
@@ -9,6 +11,8 @@ type PageNavProps = FlexProps & {
 
 // The planner has no tab: the logo beside these links opens it.
 export const PageNav = ({ currentPage, ...props }: PageNavProps) => {
+    const shareRequests = useShareRequestCount()
+
     return (
         <Flex as="nav" alignSelf="stretch" gap="1" aria-label="Site" {...props}>
             <NavTab isActive={currentPage === "pets"}>
@@ -26,8 +30,14 @@ export const PageNav = ({ currentPage, ...props }: PageNavProps) => {
                     aria-current={
                         currentPage === "tracker" ? "page" : undefined
                     }
+                    aria-label={
+                        shareRequests > 0
+                            ? "Tracker, sharing requests waiting"
+                            : undefined
+                    }
                 >
                     Tracker
+                    {shareRequests > 0 && <GlowDot />}
                 </RouterLink>
             </NavTab>
 

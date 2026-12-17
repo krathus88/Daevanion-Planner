@@ -54,7 +54,7 @@ type RemoteValue = RemoteRow & {
 
 type UploadRow = RemoteRow & {
     user_id: string
-    value: Json
+    value: NonNullable<Json>
 }
 
 const TABLE = "user_data"
@@ -300,7 +300,7 @@ const push = async (owner: string) => {
                 user_id: owner,
                 key: key,
                 // Read from JSON text, so it is JSON.
-                value: toAccountValue(key, parsed.value) as Json,
+                value: toAccountValue(key, parsed.value) as NonNullable<Json>,
                 updated_at: new Date(time ?? Date.now()).toISOString(),
             })
         }

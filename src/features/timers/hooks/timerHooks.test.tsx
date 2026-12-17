@@ -57,6 +57,7 @@ const REPORTER: AuthState = {
     status: "signedIn",
     userId: "u",
     name: "n",
+    discordId: "1",
     isReporter: true,
 }
 

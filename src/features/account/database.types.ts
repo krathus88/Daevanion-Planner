@@ -23,6 +23,7 @@ export type Database = {
           server: string
           spawn_at: string | null
         }
+        ComputedFields: never
         Insert: {
           boss_id: string
           killed_at?: string | null
@@ -43,15 +44,16 @@ export type Database = {
       }
       corridor_holds: {
         Row: {
-          artifacts: Json
+          artifacts: NonNullable<Json>
           artifacts_at: string
           reported_at: string
           reported_by: string | null
           server: number
           siege_end: string
         }
+        ComputedFields: never
         Insert: {
-          artifacts: Json
+          artifacts: NonNullable<Json>
           artifacts_at: string
           reported_at?: string
           reported_by?: string | null
@@ -59,7 +61,7 @@ export type Database = {
           siege_end: string
         }
         Update: {
-          artifacts?: Json
+          artifacts?: NonNullable<Json>
           artifacts_at?: string
           reported_at?: string
           reported_by?: string | null
@@ -76,6 +78,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           item_id: number
           price: number
@@ -100,6 +103,7 @@ export type Database = {
           name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           can_report?: boolean
@@ -116,24 +120,86 @@ export type Database = {
         }
         Relationships: []
       }
+      tracker_shares: {
+        Row: {
+          answered_at: string | null
+          hidden: string[]
+          offered: boolean
+          owner_id: string
+          requested_at: string
+          status: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          hidden?: string[]
+          offered?: boolean
+          owner_id: string
+          requested_at?: string
+          status?: string
+          viewer_id: string
+        }
+        Update: {
+          answered_at?: string | null
+          hidden?: string[]
+          offered?: boolean
+          owner_id?: string
+          requested_at?: string
+          status?: string
+          viewer_id?: string
+        }
+        Relationships: []
+      }
+      tracker_views: {
+        Row: {
+          owner_id: string
+          updated_at: string
+          value: NonNullable<Json>
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          owner_id: string
+          updated_at?: string
+          value: NonNullable<Json>
+          viewer_id: string
+        }
+        Update: {
+          owner_id?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracker_views_owner_id_viewer_id_fkey"
+            columns: ["owner_id", "viewer_id"]
+            isOneToOne: true
+            referencedRelation: "tracker_shares"
+            referencedColumns: ["owner_id", "viewer_id"]
+          },
+        ]
+      }
       user_data: {
         Row: {
           key: string
           updated_at: string
           user_id: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           user_id?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           user_id?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -142,8 +208,39 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_tracker_share: {
+        Args: { p_both?: boolean; p_viewer: string }
+        Returns: undefined
+      }
+      build_tracker_view: {
+        Args: { p_hidden: string[]; p_owner: string }
+        Returns: Json
+      }
       hook_allow_reporters_only: { Args: { event: Json }; Returns: Json }
-      is_reporter: { Args: never; Returns: boolean }
+      is_reporter: { Args: Record<PropertyKey, never>; Returns: boolean }
+      list_tracker_shares: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          hidden: string[]
+          offered: boolean
+          other_discord_id: string
+          other_name: string
+          owner_id: string
+          requested_at: string
+          status: string
+          viewer_id: string
+        }[]
+      }
+      refresh_tracker_views: {
+        Args: { p_owner: string; p_viewer?: string }
+        Returns: undefined
+      }
+      request_tracker_share: {
+        Args: { p_discord_id: string; p_offer?: boolean }
+        Returns: string
+      }
+      share_tracker_back: { Args: { p_other: string }; Returns: undefined }
+      tracker_pick: { Args: { keep: string[]; obj: Json }; Returns: Json }
       whitelist_access_token: { Args: { event: Json }; Returns: Json }
     }
     Enums: {

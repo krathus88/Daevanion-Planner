@@ -12,16 +12,22 @@ import {
     CompanionLocksContext,
 } from "./context/companionLocks"
 import { useGameGear } from "./hooks/useGameGear"
+import { useSharedTrackers } from "./hooks/useSharedTrackers"
+import { useTrackerShares } from "./hooks/useTrackerShares"
 import { useNewGameCharacters } from "./hooks/useNewGameCharacters"
 import { isArenaTaskUnknown } from "./logic/arenaWeeks"
 import { useCompanionLocks } from "./hooks/useCompanionLocks"
 import { useResetPeriods } from "./hooks/useResetPeriods"
 import { useTrackerData } from "./hooks/useTrackerData"
+import { getShareGroups } from "./logic/shareGroups"
 import { getTaskSections } from "./logic/taskSections"
 import { CharactersDialog } from "./manage/CharactersDialog"
 import { TasksDialog } from "./manage/TasksDialog"
 import { NewCharacterDialog } from "./NewCharacterDialog"
 import { NoCharacters } from "./NoCharacters"
+import { SharedBoards } from "./sharing/SharedBoards"
+import { SharingButton } from "./sharing/SharingButton"
+import { SharingDialog } from "./sharing/SharingDialog"
 
 export const TrackerPage = () => {
     const periods = useResetPeriods()
@@ -74,6 +80,9 @@ export const TrackerPage = () => {
     const companionUsed = useCompanionUsed()
     const newCharacters = useNewGameCharacters(characters, declined)
     const gear = useGameGear()
+    const shares = useTrackerShares()
+    const shareGroups = getShareGroups(shares)
+    const sharedTrackers = useSharedTrackers(shareGroups.seeing.length > 0)
     const arenaUnknown = new Map(
         characters.map((character) => {
             const unknown = Object.keys(ARENA_TASKS).filter((taskId) => {
@@ -89,6 +98,7 @@ export const TrackerPage = () => {
     )
     const [charactersOpen, setCharactersOpen] = useState(false)
     const [tasksOpen, setTasksOpen] = useState(false)
+    const [sharingOpen, setSharingOpen] = useState(false)
 
     useEffect(() => {
         document.title = "Daevanion - Tracker"
@@ -100,6 +110,10 @@ export const TrackerPage = () => {
 
     const handleOpenTasks = () => {
         setTasksOpen(true)
+    }
+
+    const handleOpenSharing = () => {
+        setSharingOpen(true)
     }
 
     const sections = getTaskSections(tasks)
@@ -143,6 +157,11 @@ export const TrackerPage = () => {
                             <LuListChecks />
                             Tasks
                         </Button>
+
+                        <SharingButton
+                            requestCount={shareGroups.requests.length}
+                            onClick={handleOpenSharing}
+                        />
 
                         <CompanionNote status={companion} />
                     </Flex>
@@ -190,6 +209,12 @@ export const TrackerPage = () => {
                         </ArenaUnknownContext>
                     </CompanionLocksContext>
                 )}
+
+                <SharedBoards
+                    seeing={shareGroups.seeing}
+                    trackers={sharedTrackers}
+                    periods={periods}
+                />
             </Flex>
 
             <NewCharacterDialog
@@ -208,6 +233,12 @@ export const TrackerPage = () => {
                 onDelete={deleteCharacter}
                 onMove={shiftCharacter}
                 onMembershipChange={changeMembership}
+            />
+
+            <SharingDialog
+                characters={characters}
+                open={sharingOpen}
+                onOpenChange={setSharingOpen}
             />
 
             <TasksDialog

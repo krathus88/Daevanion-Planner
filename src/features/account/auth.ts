@@ -12,6 +12,8 @@ export type AuthState =
           status: "signedIn"
           userId: string
           name: string
+          // Their Discord user id, which others ask to see their tracker by.
+          discordId: string | null
           // Allowed to edit shared timers: their reports are shared.
           isReporter: boolean
       }
@@ -71,6 +73,13 @@ const getName = (session: Session) => {
     )
 }
 
+const getDiscordId = (session: Session) => {
+    const metadata = session.user.user_metadata
+    const id = metadata.provider_id ?? metadata.sub
+
+    return typeof id === "string" && id !== "" ? id : null
+}
+
 const applySession = async (session: Session | null) => {
     const check = ++latestCheck
 
@@ -86,6 +95,7 @@ const applySession = async (session: Session | null) => {
         status: "signedIn",
         userId: session.user.id,
         name: getName(session),
+        discordId: getDiscordId(session),
         isReporter: wasReporter,
     })
 
@@ -96,6 +106,7 @@ const applySession = async (session: Session | null) => {
             status: "signedIn",
             userId: session.user.id,
             name: getName(session),
+            discordId: getDiscordId(session),
             isReporter: !error && data === true,
         })
     }

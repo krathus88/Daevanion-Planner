@@ -16,6 +16,7 @@ import {
     useCorridorsUnknown,
     useIsEditing,
     useIsLocked,
+    useReadOnly,
 } from "@tracker/context/companionLocks"
 import type { TaskCount, TaskEntries, TrackerTask } from "@tracker/types"
 import { ArenaWeekWarning } from "./ArenaWeekWarning"
@@ -73,6 +74,7 @@ export const TaskItem = ({
         onIgnoredChange(owner, task.id, next)
     }
 
+    const readOnly = useReadOnly()
     const corridor = isCorridorTask(task.id)
     const corridorUnknown = useCorridorsUnknown() && corridor
     // Corridor rows share the Corridors task's lock. A task just edited keeps
@@ -83,7 +85,8 @@ export const TaskItem = ({
         !corridorUnknown &&
         !editing
     // A shop goal locked before the character opened that shop.
-    const shopUnknown = useIsLocked(owner, getUnknownLockId(task.id))
+    const shopUnknown =
+        useIsLocked(owner, getUnknownLockId(task.id)) && !readOnly
     const shop = SHOP_TASKS[task.id]
     const arena = useArenaUnknown()
     const arenaUnknown =
@@ -217,11 +220,13 @@ export const TaskItem = ({
                 )}
             </Flex>
 
-            <IgnoreToggle
-                ignored={ignored}
-                label={label}
-                onChange={handleIgnoredChange}
-            />
+            {!readOnly && (
+                <IgnoreToggle
+                    ignored={ignored}
+                    label={label}
+                    onChange={handleIgnoredChange}
+                />
+            )}
         </Flex>
     )
 }

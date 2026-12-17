@@ -1,6 +1,7 @@
 import { Box } from "@chakra-ui/react"
 import { Tooltip } from "@ui/tooltip"
-import type { ReactNode } from "react"
+import { useContext, type ReactNode } from "react"
+import { LockedReasonContext } from "./companionLockedContext"
 
 type CompanionLockedProps = {
     locked: boolean
@@ -11,12 +12,14 @@ type CompanionLockedProps = {
 // takes no input (inert) once it has sent game data, running or not. Hovering
 // it says why.
 export const CompanionLocked = ({ locked, children }: CompanionLockedProps) => {
+    const reason = useContext(LockedReasonContext)
+
     if (!locked) {
         return children
     }
 
     return (
-        <Tooltip content="Filled by the companion app" openDelay={300}>
+        <Tooltip content={reason} openDelay={300}>
             <Box inert>{children}</Box>
         </Tooltip>
     )

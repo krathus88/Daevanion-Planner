@@ -8,3 +8,7 @@ export const CompanionLockedContext = createContext(false)
 export const useCompanionLocked = () => {
     return useContext(CompanionLockedContext)
 }
+
+// Why a locked field takes no input, shown on hover (CompanionLocked): the
+// Tracker's shared boards say whose they are instead.
+export const LockedReasonContext = createContext("Filled by the companion app")
