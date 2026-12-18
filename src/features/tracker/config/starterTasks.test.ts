@@ -72,7 +72,7 @@ describe("STARTER_TASKS", () => {
         ])
     })
 
-    it("tracks the Daily Dungeon per server as entries left, refilled weekly", () => {
+    it("tracks the Growth Dungeon per server as entries left, refilled weekly", () => {
         expect(
             STARTER_TASKS.find((task) => task.id === "unknown-fissure"),
         ).toMatchObject({

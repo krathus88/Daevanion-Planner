@@ -152,10 +152,10 @@ export const STARTER_TASKS: readonly TrackerTask[] = [
         cap: 3,
         shared: false,
     },
-    // Despite the name, its entries refill to the cap at the weekly reset.
+    // Its entries refill to the cap at the weekly reset.
     {
         id: "unknown-fissure",
-        name: "Daily Dungeon",
+        name: "Growth Dungeon",
         subtitle: "Unknown Fissure",
         reset: "weekly",
         cap: 14,

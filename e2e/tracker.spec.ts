@@ -200,11 +200,11 @@ test.describe("tracker", () => {
             name: "Entries left: Nightmare, Aria",
         })
         const dungeon = page.getByRole("textbox", {
-            name: "Entries left: Daily Dungeon (Unknown Fissure), Siel",
+            name: "Entries left: Growth Dungeon (Unknown Fissure), Siel",
         })
 
         await useThree("Nightmare, Aria")
-        await useThree("Daily Dungeon (Unknown Fissure), Siel")
+        await useThree("Growth Dungeon (Unknown Fissure), Siel")
         await expect(nightmare).toHaveValue("11")
         await expect(dungeon).toHaveValue("11")
 
@@ -215,7 +215,7 @@ test.describe("tracker", () => {
             page.getByRole("button", { name: "Supply Requests, Aria: 1 of 1" }),
         ).toHaveAttribute("aria-pressed", "false")
         await expect(firstTrial).toHaveAttribute("aria-pressed", "false")
-        // Nightmare gains 2 entries a day; the Daily Dungeon refills weekly.
+        // Nightmare gains 2 entries a day; the Growth Dungeon refills weekly.
         await expect(nightmare).toHaveValue("13")
         await expect(dungeon).toHaveValue("14")
     })

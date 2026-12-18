@@ -12,7 +12,7 @@ import {
     CommandAbyss,
     CommandFaction,
     DaevanionCrystal,
-    DailyDungeon,
+    GrowthDungeon,
     DutyMissions,
     Ludra,
     Nightmare,
@@ -31,7 +31,7 @@ const TASK_ICONS: Record<string, string> = {
     "shugo-festival": ShugoFestival,
     // The Timers page's Dimensional Invasion icon.
     invasion: DimensionalInvasion,
-    "unknown-fissure": DailyDungeon,
+    "unknown-fissure": GrowthDungeon,
     "ascension-trial": AscensionTrial,
     // Same crossed swords, told apart by color: 5v5 blue, 1v1 red,
     // Battlefield grey.

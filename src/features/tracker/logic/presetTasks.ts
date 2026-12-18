@@ -73,19 +73,35 @@ export const getNewIgnoredPresets = (knownIds: readonly string[]) => {
 
 const ARENA_5V5_IDS = ["arena-wins", "arena-participation"]
 
-// Saves from before Arena 1v1 call the 5v5 tasks just "Arena"; ones the user
-// renamed keep their name.
+// Starter names that changed after release: task id → the old name and the
+// new one. Not tied to the save's known presets. The Daily Dungeon became the
+// Growth Dungeon (2026-12-17).
+const RENAMED_PRESETS: Record<string, { from: string; to: string }> = {
+    "unknown-fissure": { from: "Daily Dungeon", to: "Growth Dungeon" },
+}
+
+// Saves from before Arena 1v1 call the 5v5 tasks just "Arena", and saved
+// starter tasks keep names that changed since; ones the user renamed keep
+// their name.
 export const renameOldPresets = (
     tasks: readonly TrackerTask[],
     knownIds: readonly string[],
 ) => {
-    if (knownIds.includes("arena-1v1-wins")) {
-        return tasks
-    }
+    const oldArena = !knownIds.includes("arena-1v1-wins")
 
     return tasks.map((task) => {
-        return ARENA_5V5_IDS.includes(task.id) && task.name === "Arena"
-            ? { ...task, name: "Arena 5v5" }
+        if (
+            oldArena &&
+            ARENA_5V5_IDS.includes(task.id) &&
+            task.name === "Arena"
+        ) {
+            return { ...task, name: "Arena 5v5" }
+        }
+
+        const renamed = RENAMED_PRESETS[task.id]
+
+        return renamed?.from === task.name
+            ? { ...task, name: renamed.to }
             : task
     })
 }

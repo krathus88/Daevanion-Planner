@@ -106,6 +106,20 @@ describe("renameOldPresets", () => {
     it("leaves saves that already know Arena 1v1 as they are", () => {
         expect(renameOldPresets([arena], STARTER_IDS)[0].name).toBe("Arena")
     })
+
+    it("calls a saved Daily Dungeon the Growth Dungeon, keeping renamed ones", () => {
+        const dungeon = getStarter("unknown-fissure")
+
+        expect(
+            renameOldPresets(
+                [
+                    { ...dungeon, name: "Daily Dungeon" },
+                    { ...dungeon, name: "Fissure" },
+                ],
+                STARTER_IDS,
+            ).map((task) => task.name),
+        ).toEqual(["Growth Dungeon", "Fissure"])
+    })
 })
 
 describe("raiseOldCaps", () => {

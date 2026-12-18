@@ -6,7 +6,7 @@ import { clampEntries, readEntries, spendEntry } from "./taskEntries"
 
 const DUNGEON: TrackerTask = {
     id: "d",
-    name: "Daily Dungeon",
+    name: "Growth Dungeon",
     reset: "daily",
     cap: 14,
     shared: true,

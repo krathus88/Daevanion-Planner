@@ -520,11 +520,11 @@ describe("TrackerPage", () => {
         expect(readTrackerData().minimized).toEqual(["a"])
     })
 
-    it("counts the Daily Dungeon done at 0 left, bonus or not", async () => {
+    it("counts the Growth Dungeon done at 0 left, bonus or not", async () => {
         withCharacters()
         renderWithChakra(<TrackerPage />)
 
-        const label = "Daily Dungeon (Unknown Fissure), Siel"
+        const label = "Growth Dungeon (Unknown Fissure), Siel"
         const siel = screen.getByRole("article", { name: "Siel" })
 
         await userEvent.click(
@@ -562,10 +562,10 @@ describe("TrackerPage", () => {
         expect(daily).toHaveTextContent("1/3")
         expect(weekly).toHaveTextContent("0/5")
 
-        // The Daily Dungeon refills weekly, so it's in the weekly box.
+        // The Growth Dungeon refills weekly, so it's in the weekly box.
         await userEvent.click(
             screen.getByRole("button", {
-                name: "All done: Daily Dungeon (Unknown Fissure), Siel",
+                name: "All done: Growth Dungeon (Unknown Fissure), Siel",
             }),
         )
 
@@ -702,11 +702,11 @@ describe("TrackerPage", () => {
         ).toHaveValue("7")
     })
 
-    it("spends Daily Dungeon entries, then bonus tickets", async () => {
+    it("spends Growth Dungeon entries, then bonus tickets", async () => {
         withCharacters()
         renderWithChakra(<TrackerPage />)
 
-        const label = "Daily Dungeon (Unknown Fissure), Siel"
+        const label = "Growth Dungeon (Unknown Fissure), Siel"
         const left = screen.getByLabelText(`Entries left: ${label}`)
 
         expect(left).toHaveValue("14")
@@ -734,7 +734,7 @@ describe("TrackerPage", () => {
         ).toMatchObject({ base: 0, bonus: 0 })
         expect(
             screen.getByLabelText(
-                "Entries left: Daily Dungeon (Unknown Fissure), Zikel",
+                "Entries left: Growth Dungeon (Unknown Fissure), Zikel",
             ),
         ).toHaveValue("14")
     })
