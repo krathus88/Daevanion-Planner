@@ -101,7 +101,8 @@ export const NodeCell = ({
         <Box
             pos="relative"
             boxSize={CELL_BOX}
-            opacity={dimmed ? "disabled" : undefined}
+            // Darkened, not faded: opacity would show the route lines through.
+            filter={dimmed ? "brightness(0.4)" : undefined}
         >
             <Tooltip
                 content={
