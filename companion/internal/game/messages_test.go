@@ -311,9 +311,21 @@ func TestParseBoards(t *testing.T) {
 	}
 }
 
+// Since the 2026-12-16 patch the list has a 7th board (Kryx's 2026-12-17
+// login, cut to Nezekan's first node and the new board's two).
+func TestParseBoardsReadsTheSeventhBoard(t *testing.T) {
+	body := h("02" + "47000000" + "01" + "91d50a00" + "4d000000" + "02" + "41c00b00" + "32c00b00")
+	got, ok := ParseBoards(body)
+	if !ok || fmt.Sprint(got[1]) != "[33]" || fmt.Sprint(got[7]) != "[113 98]" {
+		t.Fatalf("got %v %v", got, ok)
+	}
+}
+
 func TestParseBoardsRefusesOtherShapes(t *testing.T) {
 	for _, body := range []string{
 		"",
+		// Board number 0.
+		"01" + "46000000" + "00",
 		// A node of another board.
 		"01" + "47000000" + "01" + "b1710b00",
 		// Cut short.

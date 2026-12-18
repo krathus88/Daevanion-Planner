@@ -717,9 +717,12 @@ func ParseProfessionLevel(body []byte) (Profession, bool) {
 
 // Daevanion boards are numbered 1 Nezekan, 2 Zikel, 3 Vaizel, 4 Triniel,
 // 5 Ariel, 6 Azphel. Each sits in a 15 x 15 grid whose cells count from 1,
-// row by row (smaller boards centered in it).
+// row by row (smaller boards centered in it). The 2026-12-16 patch added a
+// 7th, not known yet: any board the id's last digit can number is read (the
+// site leaves out the ones it doesn't know), so a new board never stops the
+// known ones from being read.
 const (
-	boardCount = 6
+	boardCount = 9
 	boardCells = 15 * 15
 )
 
