@@ -396,6 +396,30 @@ test.describe("all boards panels", () => {
             .toMatchObject({ ariel: { points: 30 } })
     })
 
+    test("saves Marchutan's points, below Ariel's", async ({ page }) => {
+        await page.goto(BOARD)
+
+        const panel = await openAll(page)
+        const ariel = panel.getByRole("button", { name: "Ariel", exact: true })
+        const marchutan = panel.getByRole("button", {
+            name: "Marchutan",
+            exact: true,
+        })
+        const arielBox = await ariel.boundingBox()
+        const marchutanBox = await marchutan.boundingBox()
+
+        expect(marchutanBox?.y).toBeGreaterThan(arielBox?.y ?? Infinity)
+
+        await marchutan.click()
+        await panel
+            .getByRole("textbox", { name: "Marchutan points" })
+            .fill("40")
+
+        await expect
+            .poll(() => readStored(page, "daevanion:v1:gladiator:settings"))
+            .toMatchObject({ marchutan: { points: 40 } })
+    })
+
     test("every priorities panel opens", async ({ page }) => {
         await page.goto(BOARD)
 

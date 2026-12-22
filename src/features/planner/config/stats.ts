@@ -1,16 +1,18 @@
 import {
     ARIEL_SPECIAL_STATS,
     AZPHEL_SPECIAL_STATS,
+    MARCHUTAN_SPECIAL_STATS,
     STAT_BOARD_NODE_GIVES,
     type ArielPriorityStat,
     type AzphelPriorityStat,
+    type MarchutanPriorityStat,
     type BoardStat,
     type StatBoardNode,
     type StatBoardStat,
 } from "@config/stats/stats"
 import { SAME_RANK_ORDERS } from "@planner/storage/rankOrder"
 
-// Ariel's and Azphel's stats are ranked by tier. A node is worth the tiers of every stat
+// The stat boards' (Ariel, Azphel, Marchutan) stats are ranked by tier. A node is worth the tiers of every stat
 // it gives.
 export const STAT_TIERS = ["best", "good", "okay", "ignore"] as const
 
@@ -54,6 +56,27 @@ export const DEFAULT_AZPHEL_STAT_TIERS: Record<AzphelPriorityStat, StatTier> = {
     "status-effect-resist": "okay",
     "azphel-max-hp": "okay",
     "azphel-max-mp": "ignore",
+}
+
+// Weapon damage first; Tolerance adds nothing in PvE.
+export const DEFAULT_MARCHUTAN_STAT_TIERS: Record<
+    MarchutanPriorityStat,
+    StatTier
+> = {
+    "weapon-damage-boost": "best",
+    "weapon-damage-tolerance": "okay",
+    "marchutan-attack": "best",
+    "marchutan-accuracy": "good",
+    "marchutan-critical-hit": "good",
+    "endurance-penetration": "good",
+    "restoration-penetration": "okay",
+    "marchutan-defense": "okay",
+    "marchutan-block": "okay",
+    "marchutan-critical-hit-resist": "ignore",
+    endurance: "okay",
+    restoration: "okay",
+    "marchutan-max-hp": "okay",
+    "marchutan-max-hp-boost": "okay",
 }
 
 // A stat a board's saved tiers leave out counts as ignored.
@@ -109,6 +132,10 @@ export const DEFAULT_AZPHEL_RANK_ORDER: ArielRankOrder = {
     "stat-defense": "less",
 }
 
+// Marchutan: like Ariel, special nodes first.
+export const DEFAULT_MARCHUTAN_RANK_ORDER: ArielRankOrder =
+    DEFAULT_ARIEL_RANK_ORDER
+
 // Everything else is offensive. Max MP sits with the defensive stats.
 const DEFENSIVE_STATS: ReadonlySet<StatBoardStat> = new Set([
     "pve-damage-tolerance",
@@ -126,11 +153,20 @@ const DEFENSIVE_STATS: ReadonlySet<StatBoardStat> = new Set([
     "status-effect-resist",
     "azphel-max-hp",
     "azphel-max-mp",
+    "weapon-damage-tolerance",
+    "marchutan-defense",
+    "marchutan-block",
+    "marchutan-critical-hit-resist",
+    "endurance",
+    "restoration",
+    "marchutan-max-hp",
+    "marchutan-max-hp-boost",
 ])
 
 const SPECIAL_STATS: ReadonlySet<StatBoardStat> = new Set([
     ...ARIEL_SPECIAL_STATS,
     ...AZPHEL_SPECIAL_STATS,
+    ...MARCHUTAN_SPECIAL_STATS,
 ])
 
 const statRankGroup = (stat: StatBoardStat): ArielRankGroup => {

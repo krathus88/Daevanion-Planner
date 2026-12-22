@@ -2,6 +2,7 @@ import { BOARD_NAMES, type StatBoardId } from "@config/boards"
 import {
     ARIEL_PRIORITY_STATS,
     AZPHEL_PRIORITY_STATS,
+    MARCHUTAN_PRIORITY_STATS,
     STAT_BOARD_NODE_GIVES,
     type StatBoardStat,
 } from "@config/stats/stats"
@@ -11,8 +12,10 @@ import {
     ARIEL_SAME_RANK_ORDERS,
     DEFAULT_ARIEL_RANK_ORDER,
     DEFAULT_AZPHEL_RANK_ORDER,
+    DEFAULT_MARCHUTAN_RANK_ORDER,
     DEFAULT_ARIEL_STAT_TIERS,
     DEFAULT_AZPHEL_STAT_TIERS,
+    DEFAULT_MARCHUTAN_STAT_TIERS,
     STAT_TIERS,
     type ArielRankGroup,
     type ArielRankOrder,
@@ -24,7 +27,7 @@ import { readClassSettings, writeClassSettings } from "./classSettings"
 import { isRecord } from "./isRecord"
 import type { StatNodeCount } from "./statPriorities"
 
-// Ariel's or Azphel's settings; each keeps its own, under its board id.
+// A stat board's settings (Ariel, Azphel, Marchutan); each keeps its own, under its board id.
 export type StatBoardSettings = {
     points: number
     // Best, Good or Okay per stat of the board; an ignored stat keeps its
@@ -47,11 +50,13 @@ const STAT_BOARD_PRIORITY_STATS: Record<StatBoardId, readonly StatBoardStat[]> =
     {
         ariel: ARIEL_PRIORITY_STATS,
         azphel: AZPHEL_PRIORITY_STATS,
+        marchutan: MARCHUTAN_PRIORITY_STATS,
     }
 
 const DEFAULT_ORDERS: Record<StatBoardId, ArielRankOrder> = {
     ariel: DEFAULT_ARIEL_RANK_ORDER,
     azphel: DEFAULT_AZPHEL_RANK_ORDER,
+    marchutan: DEFAULT_MARCHUTAN_RANK_ORDER,
 }
 
 const DEFAULT_TIERS: Record<
@@ -60,13 +65,17 @@ const DEFAULT_TIERS: Record<
 > = {
     ariel: DEFAULT_ARIEL_STAT_TIERS,
     azphel: DEFAULT_AZPHEL_STAT_TIERS,
+    marchutan: DEFAULT_MARCHUTAN_STAT_TIERS,
 }
 
 // Points come from the board's own crystals: Ariel's are earned in dungeons,
-// so none until the user says; Azphel starts at 36.
+// so none until the user says; Azphel starts at 36. Marchutan's (Daevanion
+// Crystal: Marchutan) come from the battle pass and Substance Morph: none
+// until the user says.
 const DEFAULT_POINTS: Record<StatBoardId, number> = {
     ariel: 0,
     azphel: 36,
+    marchutan: 0,
 }
 
 // The tier a stat that starts ignored gets once it's used.
@@ -102,6 +111,7 @@ export const DEFAULT_STAT_BOARD_SETTINGS: Record<
 > = {
     ariel: defaultSettings("ariel"),
     azphel: defaultSettings("azphel"),
+    marchutan: defaultSettings("marchutan"),
 }
 
 export const DEFAULT_ARIEL_SETTINGS = DEFAULT_STAT_BOARD_SETTINGS.ariel

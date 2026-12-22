@@ -17,6 +17,8 @@ export const GAME_CLASSES: Record<number, ClassId> = {
     26: "sorcerer",
     30: "cleric",
     34: "chanter",
+    // From the pattern, not yet seen on a real character.
+    38: "brawler",
 }
 
 // Server numbers follow the pair order: 1301-1323 Elyos, 2301-2323
@@ -56,6 +58,7 @@ export const GAME_BOARDS: Record<string, BoardId> = {
     "4": "triniel",
     "5": "ariel",
     "6": "azphel",
+    "7": "marchutan",
 }
 
 export const ENERGY_COUNTER = "60000001"

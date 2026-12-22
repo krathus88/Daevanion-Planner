@@ -12,6 +12,7 @@ export const utilities = {
             zoom: "transform, filter",
             transform: "transform",
             shape: "background, box-shadow",
+            slide: "transform, width, height, opacity",
             none: "none",
         },
     },

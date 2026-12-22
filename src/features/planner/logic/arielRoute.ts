@@ -63,9 +63,10 @@ export const statNodeValues = (
     return values
 }
 
-// Ariel's route for All boards: the same search as This board, until `limit`
-// ends it.
-export const searchArielRoute = async (
+// A stat board's route for All boards: the same search as This board, until
+// `limit` ends it.
+export const searchStatBoardRoute = async (
+    board: StatBoardId,
     settings: StatBoardSettings,
     limit: SearchLimit,
     random?: () => number,
@@ -74,7 +75,7 @@ export const searchArielRoute = async (
         return { targetCells: [] as string[], plannedPath: [], plannedCost: 0 }
     }
 
-    const layout = layouts.ariel
+    const layout = layouts[board]
     const startKey = keyOf(getStart(layout))
     const best = await searchStatFill({
         layout: layout,
@@ -84,7 +85,7 @@ export const searchArielRoute = async (
         budget: settings.points,
         weights: statWeights(
             layout.nodeStats,
-            statNodeValues("ariel", arielTiers(settings), arielOrder(settings)),
+            statNodeValues(board, arielTiers(settings), arielOrder(settings)),
         ),
         limit: limit,
         random: random,

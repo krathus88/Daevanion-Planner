@@ -1,4 +1,5 @@
 import { Assassin } from "@assets/assassin"
+import { Brawler } from "@assets/brawler"
 import { Chanter } from "@assets/chanter"
 import { Cleric } from "@assets/cleric"
 import { Gladiator } from "@assets/gladiator"
@@ -17,6 +18,7 @@ export const CLASS_NAMES = {
     "spirit-master": "Spirit Master",
     chanter: "Chanter",
     cleric: "Cleric",
+    brawler: "Brawler",
 } as const
 
 export type ClassId = keyof typeof CLASS_NAMES
@@ -32,6 +34,7 @@ export const CLASS_ICONS: Record<ClassId, string> = {
     "spirit-master": SpiritMaster,
     chanter: Chanter,
     cleric: Cleric,
+    brawler: Brawler,
 }
 
 export const DEFAULT_CLASS_ID: ClassId = "gladiator"

@@ -219,6 +219,23 @@ describe("PointsField", () => {
         expect(screen.getByLabelText("Points")).toHaveValue("12")
     })
 
+    it("shows its icon before the label, hidden from the label's name", () => {
+        const { container } = renderWithChakra(
+            <PointsField
+                value={1}
+                label="Crystal points"
+                icon="crystal.webp"
+                onChange={() => {}}
+            />,
+        )
+
+        expect(screen.getByLabelText("Crystal points")).toHaveValue("1")
+        expect(container.querySelector("label img")).toHaveAttribute(
+            "src",
+            "crystal.webp",
+        )
+    })
+
     it("reports numbers", async () => {
         const onChange = vi.fn()
 
@@ -632,6 +649,7 @@ describe("ClassPicker", () => {
             "Spirit Master",
             "Chanter",
             "Cleric",
+            "Brawler",
         ])
         expect(options[5].querySelector("img")).not.toBeNull()
 

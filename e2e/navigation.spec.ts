@@ -108,7 +108,7 @@ test.describe("site navigation", () => {
         ).toBeVisible()
     })
 
-    test("the header tabs are Pets, Tracker, Crafting, Timers, after the logo", async ({
+    test("the header tabs are Tracker, Pets, Crafting, Timers, after the logo", async ({
         page,
     }) => {
         await page.goto("/")
@@ -120,7 +120,7 @@ test.describe("site navigation", () => {
         ).toHaveAttribute("aria-current", "page")
         await expect(
             page.getByRole("navigation", { name: "Site" }).getByRole("link"),
-        ).toHaveText(["Pets", "Tracker", "Crafting", "Timers"])
+        ).toHaveText(["Tracker", "Pets", "Crafting", "Timers"])
     })
 
     test("the phone menu lists the planner first", async ({ page }) => {
@@ -135,8 +135,8 @@ test.describe("site navigation", () => {
                 .getByRole("link"),
         ).toHaveText([
             "Daevanion Planner",
-            "Pets",
             "Tracker",
+            "Pets",
             "Crafting",
             "Timers",
         ])

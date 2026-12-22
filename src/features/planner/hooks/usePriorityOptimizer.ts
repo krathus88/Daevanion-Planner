@@ -1,9 +1,10 @@
 import type { ClassPreset } from "@config/classPresets"
 import { useEffect, useRef, useState } from "react"
 import {
-    ALL_BOARDS_IDS,
+    ALL_BOARDS_STAT_IDS,
     BOARD_NAMES,
     MAIN_BOARD_IDS,
+    type AllBoardsStatId,
     type BoardId,
 } from "@config/boards"
 import { errorMessage } from "@planner/logic/errorMessage"
@@ -35,8 +36,8 @@ import {
     type SavedPlanner,
 } from "@planner/storage/boardStorage"
 import {
-    readArielSettings,
-    type ArielSettings,
+    readStatBoardSettings,
+    type StatBoardSettings,
 } from "@planner/storage/statBoardSettings"
 import { readRankOrder } from "@planner/storage/rankOrder"
 import {
@@ -50,7 +51,7 @@ type PriorityWorkerMessage =
     | {
           type: "done"
           plans: PriorityPlans
-          ariel: PriorityBoardPlan
+          statPlans: StatBoardPlans
           shortfalls: MinimumShortfall[]
           specialNodes: { taken: number; total: number }
           finds: SearchFinds
@@ -58,6 +59,17 @@ type PriorityWorkerMessage =
     | { type: "error"; message: string }
 
 type RecordedPlans = Partial<Record<BoardId, SavedPlanner>>
+
+type StatBoardPlans = Record<AllBoardsStatId, PriorityBoardPlan>
+
+type AllStatBoardSettings = Record<AllBoardsStatId, StatBoardSettings>
+
+// "A", "A and B", "A, B and C".
+const joinNames = (names: string[]) => {
+    return names.length < 2
+        ? names.join("")
+        : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+}
 
 // The latest worker progress and when it arrived (Date.now), so the page can
 // keep its clocks running between messages.
@@ -101,14 +113,19 @@ export const usePriorityOptimizer = ({
 
     const recordPlans = (
         mainPlans: PriorityPlans,
-        arielPlan: PriorityBoardPlan,
-        arielSettings: ArielSettings,
+        statPlans: StatBoardPlans,
+        statSettings: AllStatBoardSettings,
         finds: SearchFinds,
     ) => {
-        const plans = { ...mainPlans, ariel: arielPlan }
-        // Ariel's route is left as is until it has points to spend.
-        const hasArielPoints = arielSettings.points > 0
-        const boards = hasArielPoints ? ALL_BOARDS_IDS : MAIN_BOARD_IDS
+        const plans = { ...mainPlans, ...statPlans }
+        // A stat board's route is left as is until it has points to spend.
+        const plannedStatBoards = ALL_BOARDS_STAT_IDS.filter((board) => {
+            return statSettings[board].points > 0
+        })
+        const idleStatBoards = ALL_BOARDS_STAT_IDS.filter((board) => {
+            return statSettings[board].points === 0
+        })
+        const boards = [...MAIN_BOARD_IDS, ...plannedStatBoards]
         const now = Date.now()
         const planName = `Priority plan · ${formatPlanTime(now)}`
         const entries: RecordedPlans = {}
@@ -152,9 +169,23 @@ export const usePriorityOptimizer = ({
                 (sum, layoutName) => sum + plans[layoutName].plannedCost,
                 0,
             )
-            const optimized = hasArielPoints
-                ? `Optimized all four boards using ${spent} of ${totalPoints} shared points, and Ariel using ${plans.ariel.plannedCost} of ${arielSettings.points} Ariel points.`
-                : `Optimized all four boards using ${spent} of ${totalPoints} shared points. Ariel has no points, so its route was left as is.`
+            const statUses = plannedStatBoards.map((board) => {
+                const name = BOARD_NAMES[board]
+                return `${name} using ${plans[board].plannedCost} of ${statSettings[board].points} ${name} points`
+            })
+            const idleNames = idleStatBoards.map((board) => BOARD_NAMES[board])
+            const mainUse = `Optimized all four boards using ${spent} of ${totalPoints} shared points`
+            const used =
+                statUses.length > 0
+                    ? `${mainUse}, and ${joinNames(statUses)}.`
+                    : `${mainUse}.`
+            const idle =
+                idleNames.length === 0
+                    ? ""
+                    : idleNames.length === 1
+                      ? ` ${idleNames[0]} has no points, so its route was left as is.`
+                      : ` ${joinNames(idleNames)} have no points, so their routes were left as is.`
+            const optimized = used + idle
             const summary = searchSummary({ finds: finds, noun: "plan" })
             setMessage(joinParagraphs(optimized, summary))
         }
@@ -210,7 +241,7 @@ export const usePriorityOptimizer = ({
     const handleMessage = (
         worker: Worker,
         data: PriorityWorkerMessage,
-        arielSettings: ArielSettings,
+        statSettings: AllStatBoardSettings,
     ) => {
         if (data.type === "progress") {
             setProgress({ ...data.progress, receivedAt: Date.now() })
@@ -226,8 +257,8 @@ export const usePriorityOptimizer = ({
         try {
             const entries = recordPlans(
                 data.plans,
-                data.ariel,
-                arielSettings,
+                data.statPlans,
+                statSettings,
                 data.finds,
             )
             onComplete(() => applyPlans(entries))
@@ -279,7 +310,12 @@ export const usePriorityOptimizer = ({
                 specialSkips: readSpecialSkips(classPreset.id),
                 rankOrder: readRankOrder(classPreset.id),
                 statSettings: readStatSettings(classPreset.id),
-                arielSettings: readArielSettings(classPreset.id),
+                statBoardSettings: Object.fromEntries(
+                    ALL_BOARDS_STAT_IDS.map((board) => [
+                        board,
+                        readStatBoardSettings(classPreset.id, board),
+                    ]),
+                ) as AllStatBoardSettings,
             }
         } catch (error) {
             setMessage(
@@ -299,7 +335,7 @@ export const usePriorityOptimizer = ({
             workerRef.current = worker
             setIsOptimizing(true)
             worker.onmessage = (event: MessageEvent<PriorityWorkerMessage>) =>
-                handleMessage(worker, event.data, settings.arielSettings)
+                handleMessage(worker, event.data, settings.statBoardSettings)
             worker.onerror = (event) => {
                 finish(worker)
                 setMessage(

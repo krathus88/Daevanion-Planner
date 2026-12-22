@@ -21,10 +21,10 @@ export const STAT_NAMES: Record<StatType, string> = {
 const STAT_TOOLTIPS: Record<StatType, string> = {
     attack: "Attack +3",
     "critical-hit": "Critical Hit +5",
-    "max-hp": "Max HP +100",
+    "max-hp": "HP +100",
     defense: "Defense +30",
     "critical-hit-resist": "Critical Hit Resist +5",
-    "max-mp": "Max MP +50",
+    "max-mp": "MP +50",
 }
 
 // Ariel's node kinds; each gives one or two stats (`ARIEL_NODE_GIVES`).
@@ -48,10 +48,10 @@ export type ArielStatType =
     | "ariel-max-mp"
 
 const ARIEL_STAT_NAMES: Record<ArielStatType, string> = {
-    "pve-damage-boost": "PvE Damage Boost",
-    "pve-damage-tolerance": "PvE Damage Tolerance",
-    "boss-damage-boost": "Boss Damage Boost",
-    "boss-damage-tolerance": "Boss Damage Tolerance",
+    "pve-damage-boost": "PvE Damage Boost %",
+    "pve-damage-tolerance": "PvE Damage Tolerance %",
+    "boss-damage-boost": "Boss Damage Boost %",
+    "boss-damage-tolerance": "Boss Damage Tolerance %",
     "ariel-critical-hit": "Critical Hit",
     "ariel-critical-hit-resist": "Critical Hit Resist",
     "pve-attack": "PvE Attack",
@@ -83,8 +83,8 @@ const ARIEL_STAT_TOOLTIPS: Record<ArielStatType, string> = {
     "boss-attack": "Boss Attack +3",
     "boss-defense": "Boss Defense +30",
     "boss-attack-defense": "Boss Attack +3\nBoss Defense +30",
-    "ariel-max-hp": "Max HP +100",
-    "ariel-max-mp": "Max MP +50",
+    "ariel-max-hp": "HP +100",
+    "ariel-max-mp": "MP +50",
 }
 
 // What Ariel's priorities rank: its special nodes, then its stats. A
@@ -166,8 +166,8 @@ export type AzphelStatType =
     | "azphel-max-mp"
 
 const AZPHEL_STAT_NAMES: Record<AzphelStatType, string> = {
-    "pvp-damage-boost": "PvP Damage Boost",
-    "pvp-damage-tolerance": "PvP Damage Tolerance",
+    "pvp-damage-boost": "PvP Damage Boost %",
+    "pvp-damage-tolerance": "PvP Damage Tolerance %",
     "pvp-attack": "PvP Attack",
     "pvp-defense": "PvP Defense",
     "pvp-attack-defense": "PvP Attack + Defense",
@@ -177,28 +177,28 @@ const AZPHEL_STAT_NAMES: Record<AzphelStatType, string> = {
     "pvp-critical-hit": "PvP Critical Hit",
     "pvp-critical-hit-resist": "PvP Critical Hit Resist",
     "pvp-critical-hit-both": "PvP Critical Hit + Resist",
-    "status-effect-chance": "Status Effect Chance",
-    "status-effect-resist": "Status Effect Resist",
+    "status-effect-chance": "Status Effect Chance %",
+    "status-effect-resist": "Status Effect Resist %",
     "azphel-max-hp": "Max HP",
     "azphel-max-mp": "Max MP",
 }
 
 const AZPHEL_STAT_TOOLTIPS: Record<AzphelStatType, string> = {
-    "pvp-damage-boost": "PvP Damage Boost +1.5%",
-    "pvp-damage-tolerance": "PvP Damage Tolerance +1.5%",
-    "pvp-attack": "PvP Attack +3",
-    "pvp-defense": "PvP Defense +30",
-    "pvp-attack-defense": "PvP Attack +3\nPvP Defense +30",
-    "pvp-accuracy": "PvP Accuracy +5",
-    "pvp-evasion": "PvP Evasion +3",
-    "pvp-accuracy-evasion": "PvP Accuracy +5\nPvP Evasion +3",
+    "pvp-damage-boost": "PvP Damage Boost +2.5%",
+    "pvp-damage-tolerance": "PvP Damage Tolerance +2.5%",
+    "pvp-attack": "PvP Attack +5",
+    "pvp-defense": "PvP Defense +50",
+    "pvp-attack-defense": "PvP Attack +5\nPvP Defense +50",
+    "pvp-accuracy": "PvP Accuracy +10",
+    "pvp-evasion": "PvP Evasion +10",
+    "pvp-accuracy-evasion": "PvP Accuracy +10\nPvP Evasion +10",
     "pvp-critical-hit": "PvP Critical Hit +5",
     "pvp-critical-hit-resist": "PvP Critical Hit Resist +5",
     "pvp-critical-hit-both": "PvP Critical Hit +5\nPvP Critical Hit Resist +5",
-    "status-effect-chance": "Status Effect Chance +100",
-    "status-effect-resist": "Status Effect Resist +100",
-    "azphel-max-hp": "Max HP +100",
-    "azphel-max-mp": "Max MP +50",
+    "status-effect-chance": "Status Effect Chance +1%",
+    "status-effect-resist": "Status Effect Resist +1%",
+    "azphel-max-hp": "HP +100",
+    "azphel-max-mp": "MP +50",
 }
 
 // What Azphel's priorities rank, like Ariel's.
@@ -227,30 +227,172 @@ export const AZPHEL_PRIORITY_STATS = [
 
 export type AzphelPriorityStat = (typeof AZPHEL_PRIORITY_STATS)[number]
 
-const AZPHEL_NODE_GIVES: Record<
-    AzphelStatType,
-    readonly AzphelPriorityStat[]
-> = {
-    "pvp-damage-boost": ["pvp-damage-boost"],
-    "pvp-damage-tolerance": ["pvp-damage-tolerance"],
-    "pvp-attack": ["pvp-attack"],
-    "pvp-defense": ["pvp-defense"],
-    "pvp-attack-defense": ["pvp-attack", "pvp-defense"],
-    "pvp-accuracy": ["pvp-accuracy"],
-    "pvp-evasion": ["pvp-evasion"],
-    "pvp-accuracy-evasion": ["pvp-accuracy", "pvp-evasion"],
-    "pvp-critical-hit": ["pvp-critical-hit"],
-    "pvp-critical-hit-resist": ["pvp-critical-hit-resist"],
-    "pvp-critical-hit-both": ["pvp-critical-hit", "pvp-critical-hit-resist"],
-    "status-effect-chance": ["status-effect-chance"],
-    "status-effect-resist": ["status-effect-resist"],
-    "azphel-max-hp": ["azphel-max-hp"],
-    "azphel-max-mp": ["azphel-max-mp"],
+const AZPHEL_NODE_GIVES: Record<AzphelStatType, readonly AzphelPriorityStat[]> =
+    {
+        "pvp-damage-boost": ["pvp-damage-boost"],
+        "pvp-damage-tolerance": ["pvp-damage-tolerance"],
+        "pvp-attack": ["pvp-attack"],
+        "pvp-defense": ["pvp-defense"],
+        "pvp-attack-defense": ["pvp-attack", "pvp-defense"],
+        "pvp-accuracy": ["pvp-accuracy"],
+        "pvp-evasion": ["pvp-evasion"],
+        "pvp-accuracy-evasion": ["pvp-accuracy", "pvp-evasion"],
+        "pvp-critical-hit": ["pvp-critical-hit"],
+        "pvp-critical-hit-resist": ["pvp-critical-hit-resist"],
+        "pvp-critical-hit-both": [
+            "pvp-critical-hit",
+            "pvp-critical-hit-resist",
+        ],
+        "status-effect-chance": ["status-effect-chance"],
+        "status-effect-resist": ["status-effect-resist"],
+        "azphel-max-hp": ["azphel-max-hp"],
+        "azphel-max-mp": ["azphel-max-mp"],
+    }
+
+// Marchutan's node kinds; each gives one or two stats
+// (`MARCHUTAN_NODE_GIVES`). Layout and kinds from the AION2 Booklet database
+// (aion2.dvg.cn, board 47; every class has the same board), checked against
+// the game's board 2026-12-18.
+export type MarchutanStatType =
+    | "weapon-damage-boost"
+    | "weapon-damage-tolerance"
+    | "endurance"
+    | "endurance-penetration"
+    | "restoration"
+    | "restoration-penetration"
+    | "marchutan-attack"
+    | "marchutan-defense"
+    | "marchutan-accuracy"
+    | "marchutan-block"
+    | "marchutan-critical-hit"
+    | "marchutan-critical-hit-resist"
+    | "marchutan-max-hp"
+    | "marchutan-max-hp-boost"
+    | "marchutan-attack-block"
+    | "marchutan-attack-critical-hit-resist"
+    | "marchutan-defense-accuracy"
+    | "marchutan-defense-critical-hit"
+    | "marchutan-accuracy-critical-hit-resist"
+    | "marchutan-block-critical-hit"
+
+const MARCHUTAN_STAT_NAMES: Record<MarchutanStatType, string> = {
+    "weapon-damage-boost": "Weapon Damage Boost %",
+    "weapon-damage-tolerance": "Weapon Damage Tolerance %",
+    endurance: "Endurance %",
+    "endurance-penetration": "Endurance Penetration %",
+    restoration: "Restoration %",
+    "restoration-penetration": "Restoration Penetration %",
+    "marchutan-attack": "Attack",
+    "marchutan-defense": "Defense",
+    "marchutan-accuracy": "Accuracy",
+    "marchutan-block": "Block",
+    "marchutan-critical-hit": "Critical Hit",
+    "marchutan-critical-hit-resist": "Critical Hit Resist",
+    "marchutan-max-hp": "Max HP",
+    "marchutan-max-hp-boost": "HP Increase %",
+    "marchutan-attack-block": "Attack + Block",
+    "marchutan-attack-critical-hit-resist": "Attack + Critical Hit Resist",
+    "marchutan-defense-accuracy": "Defense + Accuracy",
+    "marchutan-defense-critical-hit": "Defense + Critical Hit",
+    "marchutan-accuracy-critical-hit-resist": "Accuracy + Critical Hit Resist",
+    "marchutan-block-critical-hit": "Block + Critical Hit",
 }
 
-// The stat boards' (Ariel's and Azphel's) node kinds and ranked stats.
-export type StatBoardNode = ArielStatType | AzphelStatType
-export type StatBoardStat = ArielPriorityStat | AzphelPriorityStat
+const MARCHUTAN_STAT_TOOLTIPS: Record<MarchutanStatType, string> = {
+    "weapon-damage-boost": "Weapon Damage Boost +1.5%",
+    "weapon-damage-tolerance": "Weapon Damage Tolerance +1.5%",
+    endurance: "Endurance +1%",
+    "endurance-penetration": "Endurance Penetration +1%",
+    restoration: "Restoration +1%",
+    "restoration-penetration": "Restoration Penetration +1%",
+    "marchutan-attack": "Attack +3",
+    "marchutan-defense": "Defense +30",
+    "marchutan-accuracy": "Accuracy +5",
+    "marchutan-block": "Block +5",
+    "marchutan-critical-hit": "Critical Hit +5",
+    "marchutan-critical-hit-resist": "Critical Hit Resist +5",
+    "marchutan-max-hp": "HP +100",
+    "marchutan-max-hp-boost": "HP Increase +1%",
+    "marchutan-attack-block": "Attack +3\nBlock +5",
+    "marchutan-attack-critical-hit-resist": "Attack +3\nCritical Hit Resist +5",
+    "marchutan-defense-accuracy": "Defense +30\nAccuracy +5",
+    "marchutan-defense-critical-hit": "Defense +30\nCritical Hit +5",
+    "marchutan-accuracy-critical-hit-resist":
+        "Accuracy +5\nCritical Hit Resist +5",
+    "marchutan-block-critical-hit": "Block +5\nCritical Hit +5",
+}
+
+// What Marchutan's priorities rank, like Ariel's.
+export const MARCHUTAN_SPECIAL_STATS = [
+    "weapon-damage-boost",
+    "weapon-damage-tolerance",
+] as const
+
+export const MARCHUTAN_PLAIN_STATS = [
+    "marchutan-attack",
+    "marchutan-accuracy",
+    "marchutan-critical-hit",
+    "endurance-penetration",
+    "restoration-penetration",
+    "marchutan-defense",
+    "marchutan-block",
+    "marchutan-critical-hit-resist",
+    "endurance",
+    "restoration",
+    "marchutan-max-hp",
+    "marchutan-max-hp-boost",
+] as const
+
+export const MARCHUTAN_PRIORITY_STATS = [
+    ...MARCHUTAN_SPECIAL_STATS,
+    ...MARCHUTAN_PLAIN_STATS,
+] as const
+
+export type MarchutanPriorityStat = (typeof MARCHUTAN_PRIORITY_STATS)[number]
+
+const MARCHUTAN_NODE_GIVES: Record<
+    MarchutanStatType,
+    readonly MarchutanPriorityStat[]
+> = {
+    "weapon-damage-boost": ["weapon-damage-boost"],
+    "weapon-damage-tolerance": ["weapon-damage-tolerance"],
+    endurance: ["endurance"],
+    "endurance-penetration": ["endurance-penetration"],
+    restoration: ["restoration"],
+    "restoration-penetration": ["restoration-penetration"],
+    "marchutan-attack": ["marchutan-attack"],
+    "marchutan-defense": ["marchutan-defense"],
+    "marchutan-accuracy": ["marchutan-accuracy"],
+    "marchutan-block": ["marchutan-block"],
+    "marchutan-critical-hit": ["marchutan-critical-hit"],
+    "marchutan-critical-hit-resist": ["marchutan-critical-hit-resist"],
+    "marchutan-max-hp": ["marchutan-max-hp"],
+    "marchutan-max-hp-boost": ["marchutan-max-hp-boost"],
+    "marchutan-attack-block": ["marchutan-attack", "marchutan-block"],
+    "marchutan-attack-critical-hit-resist": [
+        "marchutan-attack",
+        "marchutan-critical-hit-resist",
+    ],
+    "marchutan-defense-accuracy": ["marchutan-defense", "marchutan-accuracy"],
+    "marchutan-defense-critical-hit": [
+        "marchutan-defense",
+        "marchutan-critical-hit",
+    ],
+    "marchutan-accuracy-critical-hit-resist": [
+        "marchutan-accuracy",
+        "marchutan-critical-hit-resist",
+    ],
+    "marchutan-block-critical-hit": [
+        "marchutan-block",
+        "marchutan-critical-hit",
+    ],
+}
+
+// The stat boards' (Ariel's, Azphel's and Marchutan's) node kinds and ranked
+// stats.
+export type StatBoardNode = ArielStatType | AzphelStatType | MarchutanStatType
+export type StatBoardStat =
+    ArielPriorityStat | AzphelPriorityStat | MarchutanPriorityStat
 
 export const STAT_BOARD_NODE_GIVES: Record<
     StatBoardNode,
@@ -258,11 +400,13 @@ export const STAT_BOARD_NODE_GIVES: Record<
 > = {
     ...ARIEL_NODE_GIVES,
     ...AZPHEL_NODE_GIVES,
+    ...MARCHUTAN_NODE_GIVES,
 }
 
 export const STAT_BOARD_STAT_NAMES: Record<StatBoardStat, string> = {
     ...ARIEL_STAT_NAMES,
     ...AZPHEL_STAT_NAMES,
+    ...MARCHUTAN_STAT_NAMES,
 }
 
 export const isStatBoardNode = (stat: BoardStat): stat is StatBoardNode => {
@@ -275,10 +419,12 @@ export const BOARD_STAT_NAMES: Record<BoardStat, string> = {
     ...STAT_NAMES,
     ...ARIEL_STAT_NAMES,
     ...AZPHEL_STAT_NAMES,
+    ...MARCHUTAN_STAT_NAMES,
 }
 
 export const BOARD_STAT_TOOLTIPS: Record<BoardStat, string> = {
     ...STAT_TOOLTIPS,
     ...ARIEL_STAT_TOOLTIPS,
     ...AZPHEL_STAT_TOOLTIPS,
+    ...MARCHUTAN_STAT_TOOLTIPS,
 }

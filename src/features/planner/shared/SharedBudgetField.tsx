@@ -1,5 +1,6 @@
 import { Flex, Text } from "@chakra-ui/react"
 import { BOARD_NAMES, isMainBoard } from "@config/boards"
+import { POINT_ICONS } from "@planner/config/pointIcons"
 import { useBoard } from "@planner/context/boardContext"
 import { PointsField } from "@common/PointsField"
 
@@ -11,6 +12,7 @@ export const SharedBudgetField = ({ disabled }: { disabled?: boolean }) => {
             <PointsField
                 label={`${BOARD_NAMES[layoutName]} points`}
                 value={budget.totalPoints}
+                icon={POINT_ICONS[layoutName]}
                 disabled={disabled}
                 onChange={budget.updateTotalPoints}
             />

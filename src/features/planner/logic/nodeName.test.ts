@@ -10,7 +10,7 @@ describe("getNodeName", () => {
         expect(getNodeName(ability, "attack", "combat-speed")).toBe("Slash")
         expect(getNodeName(undefined, "attack", "combat-speed")).toBe("Attack")
         expect(getNodeName(undefined, undefined, "combat-speed")).toBe(
-            "Combat Speed",
+            "Combat Speed %",
         )
     })
 

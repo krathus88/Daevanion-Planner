@@ -23,7 +23,7 @@ import {
     statNodeValues,
     arielOrder,
     arielTiers,
-    searchArielRoute,
+    searchStatBoardRoute,
 } from "./arielRoute"
 import { nodeCost, positionOf, neighborsOf } from "./boardLogic"
 
@@ -35,7 +35,8 @@ type TestSettings = Omit<ArielSettings, "ignored" | "ignoredGroups"> & {
 
 // The greedy fill alone: the search stops before its first try.
 const greedyRoute = (settings: TestSettings) => {
-    return searchArielRoute(
+    return searchStatBoardRoute(
+        "ariel",
         { ignored: [], ignoredGroups: [], ...settings },
         {
             maxMs: Number.POSITIVE_INFINITY,
@@ -90,7 +91,7 @@ const only = (tiers: Partial<Record<ArielPriorityStat, StatTier>>) => {
     return all
 }
 
-describe("searchArielRoute", () => {
+describe("searchStatBoardRoute", () => {
     it("plans nothing without points", async () => {
         expect(await greedyRoute(settings(0))).toEqual({
             targetCells: [],
@@ -112,6 +113,24 @@ describe("searchArielRoute", () => {
         expect(route.plannedCost).toBe(cost)
         expect(route.plannedPath).not.toContain(start)
         expect(route.plannedPath.length).toBeGreaterThan(0)
+    })
+
+    it("plans Marchutan on its own board", async () => {
+        const route = await searchStatBoardRoute(
+            "marchutan",
+            { ...DEFAULT_STAT_BOARD_SETTINGS.marchutan, points: 40 },
+            { maxMs: Number.POSITIVE_INFINITY, shouldStop: () => true },
+        )
+        let cost = 0
+
+        for (const key of route.plannedPath) {
+            expect(layouts.marchutan.nodeStats[key]).toBeDefined()
+            cost += nodeCost(layouts.marchutan, positionOf(key))
+        }
+
+        expect(route.plannedPath.length).toBeGreaterThan(0)
+        expect(route.plannedCost).toBe(cost)
+        expect(route.plannedCost).toBeLessThanOrEqual(40)
     })
 
     it("stays connected to the start", async () => {
@@ -136,7 +155,8 @@ describe("searchArielRoute", () => {
 
     it("searches past the greedy fill until stopped", async () => {
         let tries = 300
-        const route = await searchArielRoute(
+        const route = await searchStatBoardRoute(
+            "ariel",
             settings(120),
             {
                 maxMs: Number.POSITIVE_INFINITY,
@@ -157,7 +177,8 @@ describe("searchArielRoute", () => {
     })
 
     it("spends nothing when every stat is ignored", async () => {
-        const route = await searchArielRoute(
+        const route = await searchStatBoardRoute(
+            "ariel",
             {
                 points: 60,
                 tiers: only({}),

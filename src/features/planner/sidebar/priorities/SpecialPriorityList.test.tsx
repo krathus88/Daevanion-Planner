@@ -19,7 +19,7 @@ describe("SpecialPriorityList", () => {
         })
         renderWithChakra(<SpecialPriorityList classId={CLASS} />)
 
-        const name = screen.getByRole("button", { name: "Skip Combat Speed" })
+        const name = screen.getByRole("button", { name: "Skip Combat Speed %" })
 
         await userEvent.hover(name)
 
@@ -40,8 +40,10 @@ describe("SpecialPriorityList", () => {
     it("skips a special node, locking its rank, and brings it back", async () => {
         renderWithChakra(<SpecialPriorityList classId={CLASS} />)
 
-        const toggle = screen.getByRole("button", { name: "Skip Combat Speed" })
-        const rank = screen.getByLabelText("Combat Speed priority rank")
+        const toggle = screen.getByRole("button", {
+            name: "Skip Combat Speed %",
+        })
+        const rank = screen.getByLabelText("Combat Speed % priority rank")
 
         expect(toggle).toHaveAttribute("aria-pressed", "false")
         expect(rank).toBeEnabled()

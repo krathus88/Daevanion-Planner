@@ -38,7 +38,14 @@ test.describe("the board", () => {
         ).toHaveAttribute("aria-selected", "true")
     })
 
-    for (const board of ["zikel", "vaizel", "triniel", "ariel", "azphel"]) {
+    for (const board of [
+        "zikel",
+        "vaizel",
+        "triniel",
+        "ariel",
+        "azphel",
+        "marchutan",
+    ]) {
         test(`opens ${board}`, async ({ page }) => {
             await page.goto(BOARD)
             await page
@@ -182,14 +189,19 @@ test.describe("all boards", () => {
         expect(total).toBeLessThanOrEqual(366)
     })
 
-    test("plans Ariel alongside the main boards", async ({ page }) => {
+    test("plans Ariel and Marchutan alongside the main boards", async ({
+        page,
+    }) => {
         test.setTimeout(90_000)
 
         await page.goto(BOARD)
         await page.evaluate(() => {
             localStorage.setItem(
                 "daevanion:v1:gladiator:settings",
-                JSON.stringify({ ariel: { points: 120 } }),
+                JSON.stringify({
+                    ariel: { points: 120 },
+                    marchutan: { points: 60 },
+                }),
             )
         })
         await page.reload()
@@ -207,7 +219,9 @@ test.describe("all boards", () => {
         await panel.getByRole("button", { name: "Stop & keep" }).click()
 
         await expect(
-            panel.getByText(/Ariel using 120 of 120 Ariel points/),
+            panel.getByText(
+                /Ariel using 120 of 120 Ariel points and Marchutan using \d+ of 60 Marchutan points/,
+            ),
         ).toBeVisible({ timeout: 60_000 })
     })
 

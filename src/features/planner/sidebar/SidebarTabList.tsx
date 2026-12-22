@@ -27,7 +27,13 @@ export const SidebarTabList = ({
     ]
 
     return (
-        <Tabs.List px="2" flexShrink="0" overflowX="auto" overflowY="hidden">
+        <Tabs.List
+            pos="relative"
+            px="2"
+            flexShrink="0"
+            overflowX="auto"
+            overflowY="hidden"
+        >
             {tabs.map(({ value, label }) => {
                 const isLocked = value === "all-boards" && allBoardsLocked
                 const isGlowing =
@@ -40,6 +46,8 @@ export const SidebarTabList = ({
                         disabled={isLocked}
                         title={isLocked ? LOCKED_TEXT : undefined}
                         gap="1.5"
+                        // The sliding indicator below draws the bar instead.
+                        _selected={{ _before: { display: "none" } }}
                         color={isGlowing ? "app.accent" : undefined}
                         textShadow={isGlowing ? "accent.glow" : undefined}
                         aria-description={
@@ -58,6 +66,20 @@ export const SidebarTabList = ({
                     </Tabs.Trigger>
                 )
             })}
+
+            <Tabs.Indicator
+                bottom="0"
+                h="0.5"
+                bg="app.accent"
+                borderRadius="none"
+                boxShadow="none"
+                zIndex="base"
+                css={{
+                    "--transition-duration": "durations.moderate",
+                    "--transition-timing-function": "easings.ease-in-out",
+                    _motionReduce: { "--transition-duration": "0s" },
+                }}
+            />
         </Tabs.List>
     )
 }

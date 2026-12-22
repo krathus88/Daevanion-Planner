@@ -137,13 +137,6 @@ export const NavDrawer = ({
                                 </NavDrawerLink>
 
                                 <NavDrawerLink
-                                    isActive={currentPage === "pets"}
-                                    onNavigate={handleNavigate}
-                                >
-                                    <RouterLink to="/pets">Pets</RouterLink>
-                                </NavDrawerLink>
-
-                                <NavDrawerLink
                                     isActive={currentPage === "tracker"}
                                     onNavigate={handleNavigate}
                                 >
@@ -151,6 +144,13 @@ export const NavDrawer = ({
                                         Tracker
                                         {shareRequests > 0 && <GlowDot />}
                                     </RouterLink>
+                                </NavDrawerLink>
+
+                                <NavDrawerLink
+                                    isActive={currentPage === "pets"}
+                                    onNavigate={handleNavigate}
+                                >
+                                    <RouterLink to="/pets">Pets</RouterLink>
                                 </NavDrawerLink>
 
                                 <NavDrawerLink

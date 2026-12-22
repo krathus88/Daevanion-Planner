@@ -14,6 +14,7 @@ const classPresetLoaders = {
     "spirit-master": () => import("./classes/SpiritMaster"),
     chanter: () => import("./classes/Chanter"),
     cleric: () => import("./classes/Cleric"),
+    brawler: () => import("./classes/Brawler"),
 } satisfies Record<ClassId, () => Promise<{ default: ClassPreset }>>
 
 export const loadClassPreset = async (

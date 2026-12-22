@@ -9,6 +9,7 @@ export type ClassSettingsSection =
     | "stats"
     | "ariel"
     | "azphel"
+    | "marchutan"
 
 const SETTINGS_CHANGE_EVENT = "daevanion-settings-change"
 

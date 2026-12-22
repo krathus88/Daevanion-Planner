@@ -9,6 +9,7 @@ describe("GAME_CLASSES", () => {
         )
         expect(GAME_CLASSES[22]).toBe("spirit-master")
         expect(GAME_CLASSES[26]).toBe("sorcerer")
+        expect(GAME_CLASSES[38]).toBe("brawler")
     })
 })
 

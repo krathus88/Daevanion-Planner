@@ -6,6 +6,7 @@ export const BOARD_IDS = [
     "triniel",
     "ariel",
     "azphel",
+    "marchutan",
 ] as const
 
 export type BoardId = (typeof BOARD_IDS)[number]
@@ -23,13 +24,22 @@ export type MainBoardId = (typeof MAIN_BOARD_IDS)[number]
 export const ARIEL_BOARD_ID = "ariel" satisfies BoardId
 
 // Boards of stat nodes only, each with its own points and stat tiers:
-// Ariel, and Azphel (Daevanion Crystal: Azphel) with PvP stats.
+// Ariel, Azphel (Daevanion Crystal: Azphel) with PvP stats, and Marchutan
+// (Daevanion Crystal: Marchutan) with Weapon Damage nodes.
 export type StatBoardId = Exclude<BoardId, MainBoardId>
 
-// What All boards plans and checks: the main boards and Ariel.
+// The stat boards All boards plans too, each on its own points.
+export const ALL_BOARDS_STAT_IDS = [
+    ARIEL_BOARD_ID,
+    "marchutan",
+] as const satisfies readonly StatBoardId[]
+
+export type AllBoardsStatId = (typeof ALL_BOARDS_STAT_IDS)[number]
+
+// What All boards plans and checks: the main boards, Ariel and Marchutan.
 export const ALL_BOARDS_IDS = [
     ...MAIN_BOARD_IDS,
-    ARIEL_BOARD_ID,
+    ...ALL_BOARDS_STAT_IDS,
 ] as const satisfies readonly BoardId[]
 
 export const BOARD_NAMES: Record<BoardId, string> = {
@@ -39,6 +49,7 @@ export const BOARD_NAMES: Record<BoardId, string> = {
     triniel: "Triniel",
     ariel: "Ariel",
     azphel: "Azphel",
+    marchutan: "Marchutan",
 }
 
 export const isBoardId = (board: string): board is BoardId => {

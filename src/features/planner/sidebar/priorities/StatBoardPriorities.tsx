@@ -5,6 +5,8 @@ import {
     ARIEL_SPECIAL_STATS,
     AZPHEL_PLAIN_STATS,
     AZPHEL_SPECIAL_STATS,
+    MARCHUTAN_PLAIN_STATS,
+    MARCHUTAN_SPECIAL_STATS,
     type StatBoardStat,
 } from "@config/stats/stats"
 import { NeedMarker } from "@planner/board/cell/NeedMarker"
@@ -20,6 +22,10 @@ const BOARD_STATS: Record<
 > = {
     ariel: { special: ARIEL_SPECIAL_STATS, plain: ARIEL_PLAIN_STATS },
     azphel: { special: AZPHEL_SPECIAL_STATS, plain: AZPHEL_PLAIN_STATS },
+    marchutan: {
+        special: MARCHUTAN_SPECIAL_STATS,
+        plain: MARCHUTAN_PLAIN_STATS,
+    },
 }
 
 type StatBoardPrioritiesProps = {
@@ -27,7 +33,7 @@ type StatBoardPrioritiesProps = {
     board: StatBoardId
 }
 
-// Ariel's or Azphel's stat tiers and same-rank order.
+// A stat board's stat tiers and same-rank order.
 export const StatBoardPriorities = ({
     classId,
     board,

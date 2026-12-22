@@ -19,6 +19,7 @@ const BOARD_COLORS: Partial<
 > = {
     ariel: { idle: "board.ariel", active: "board.arielActive" },
     azphel: { idle: "board.azphel", active: "board.azphelActive" },
+    marchutan: { idle: "board.marchutan", active: "board.marchutanActive" },
 }
 
 export const BoardSwitcherLink = ({
@@ -39,10 +40,11 @@ export const BoardSwitcherLink = ({
             flex="1"
             justifyContent="center"
             gap="1"
-            bg={isActive ? "app.raised" : "transparent"}
+            pos="relative"
             borderRadius="md"
-            boxShadow={isActive ? "insetRing" : "none"}
             color={isActive ? colors.active : colors.idle}
+            transitionProperty="colors"
+            transitionDuration="moderate"
             fontSize="sm"
             fontWeight={isActive ? "semibold" : "medium"}
             textDecoration="none"

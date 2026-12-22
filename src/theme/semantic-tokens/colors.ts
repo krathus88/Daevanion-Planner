@@ -82,6 +82,8 @@ export const colors = defineSemanticTokens.colors({
         arielActive: { value: "{colors.bronze.400}" },
         azphel: { value: "{colors.red.400}" },
         azphelActive: { value: "{colors.red.300}" },
+        marchutan: { value: "{colors.green.400}" },
+        marchutanActive: { value: "{colors.green.300}" },
     },
     pet: {
         cogni: { value: "{colors.periwinkle.400}" },

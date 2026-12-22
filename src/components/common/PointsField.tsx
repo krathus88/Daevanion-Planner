@@ -1,10 +1,13 @@
 import { Field } from "@chakra-ui/react"
 import type { ChangeEvent } from "react"
+import { IconImage } from "./IconImage"
 import { WholeNumberInput } from "./WholeNumberInput"
 
 type PointsFieldProps = {
     value: number
     label: string
+    // The item the points come from, shown before the label.
+    icon?: string
     disabled?: boolean
     onChange: (value: number) => void
 }
@@ -12,6 +15,7 @@ type PointsFieldProps = {
 export const PointsField = ({
     value,
     label,
+    icon,
     disabled,
     onChange,
 }: PointsFieldProps) => {
@@ -23,7 +27,11 @@ export const PointsField = ({
 
     return (
         <Field.Root orientation="horizontal" gap="3">
-            <Field.Label fontSize="sm">{label}</Field.Label>
+            <Field.Label gap="1.5" fontSize="sm">
+                <IconImage icon={icon} />
+
+                {label}
+            </Field.Label>
 
             <WholeNumberInput
                 size="sm"

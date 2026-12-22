@@ -28,9 +28,17 @@ describe("toGameReadings", () => {
         expect(layouts.azphel.grid[7][7]).toBe("S")
     })
 
+    it("places Marchutan, the game's 7th board, at the corner", () => {
+        // Marchutan's (0,12) and its start (7,7).
+        const readings = toGameReadings({ "7": [13, 113] })
+
+        expect(readings.marchutan).toEqual(["0,12", "7,7"])
+        expect(layouts.marchutan.grid[7][7]).toBe("S")
+    })
+
     it("leaves out unknown boards, cells off the board and gaps", () => {
         // 1 lies outside Nezekan's grid; 36 is its (0,3), a gap.
-        const readings = toGameReadings({ "1": [1, 36], "7": [13] })
+        const readings = toGameReadings({ "1": [1, 36], "8": [13] })
 
         expect(layouts.nezekan.grid[0][3]).toBe(".")
         expect(readings).toEqual({ nezekan: [] })
@@ -43,6 +51,7 @@ describe("pickCheckedBoards", () => {
         "2": [33],
         "5": [1],
         "6": [1],
+        "7": [1],
     })
 
     it("reads only the open board from This board", () => {
@@ -58,6 +67,7 @@ describe("pickCheckedBoards", () => {
             "nezekan",
             "zikel",
             "ariel",
+            "marchutan",
         ])
     })
 })

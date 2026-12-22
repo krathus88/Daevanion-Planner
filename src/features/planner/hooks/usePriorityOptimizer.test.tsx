@@ -11,6 +11,8 @@ import {
 import { loadClassPreset, type ClassPreset } from "@config/classPresets"
 import {
     writeArielSettings,
+    writeStatBoardSettings,
+    DEFAULT_STAT_BOARD_SETTINGS,
     DEFAULT_ARIEL_SETTINGS,
 } from "@planner/storage/statBoardSettings"
 import {
@@ -56,7 +58,7 @@ const done = (overrides: object = {}) => {
             vaizel: plan(30),
             triniel: plan(40),
         },
-        ariel: plan(25),
+        statPlans: { ariel: plan(25), marchutan: plan(15) },
         shortfalls: [],
         specialNodes: { taken: 2, total: 2 },
         finds: {
@@ -203,7 +205,7 @@ describe("usePriorityOptimizer", () => {
         })
         expect(readPlannerHistory(CLASS, "ariel").value).toBeNull()
         expect(result.current.message).toBe(
-            "Optimized all four boards using 100 of 225 shared points. Ariel has no points, so its route was left as is.\n\nChecked 4,820 options. Found 3 better plans after the first, the last at 42s.",
+            "Optimized all four boards using 100 of 225 shared points. Ariel and Marchutan have no points, so their routes were left as is.\n\nChecked 4,820 options. Found 3 better plans after the first, the last at 42s.",
         )
         expect(onComplete).toHaveBeenCalledTimes(1)
     })
@@ -226,7 +228,7 @@ describe("usePriorityOptimizer", () => {
         )
 
         expect(result.current.message).toContain(
-            "points. Ariel has no points, so its route was left as is.\n\nChecked 4,820 options. No better plan turned up after the first at 4.2s.",
+            "points. Ariel and Marchutan have no points, so their routes were left as is.\n\nChecked 4,820 options. No better plan turned up after the first at 4.2s.",
         )
     })
 
@@ -243,9 +245,52 @@ describe("usePriorityOptimizer", () => {
         expect(readPlannerHistory(CLASS, "ariel").value?.[0]).toMatchObject({
             plannedCost: 25,
         })
+        expect(readPlannerHistory(CLASS, "marchutan").value).toBeNull()
         expect(result.current.message).toContain(
-            "Ariel using 25 of 30 Ariel points",
+            "shared points, and Ariel using 25 of 30 Ariel points. Marchutan has no points, so its route was left as is.",
         )
+    })
+
+    it("plans Marchutan too once it has points", () => {
+        writeArielSettings(CLASS, { ...DEFAULT_ARIEL_SETTINGS, points: 30 })
+        writeStatBoardSettings(CLASS, "marchutan", {
+            ...DEFAULT_STAT_BOARD_SETTINGS.marchutan,
+            points: 20,
+        })
+
+        const { result } = setup()
+
+        act(() => {
+            result.current.optimize(10)
+        })
+        lastWorker().emit(done())
+
+        expect(readPlannerHistory(CLASS, "marchutan").value?.[0]).toMatchObject(
+            { plannedCost: 15 },
+        )
+        expect(result.current.message).toContain(
+            "shared points, and Ariel using 25 of 30 Ariel points and Marchutan using 15 of 20 Marchutan points.",
+        )
+    })
+
+    it("sends every All boards stat board's settings to the worker", () => {
+        writeStatBoardSettings(CLASS, "marchutan", {
+            ...DEFAULT_STAT_BOARD_SETTINGS.marchutan,
+            points: 20,
+        })
+
+        const { result } = setup()
+
+        act(() => {
+            result.current.optimize(10)
+        })
+
+        expect(lastWorker().posted[0]).toMatchObject({
+            statBoardSettings: {
+                ariel: { points: 0 },
+                marchutan: { points: 20 },
+            },
+        })
     })
 
     it("applies plans only when told, keeping manual picks", () => {

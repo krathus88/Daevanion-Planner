@@ -14,13 +14,16 @@ export const NavTab = ({ children, isActive }: NavTabProps) => {
             minH={{ base: "10", md: "16" }}
             display="flex"
             alignItems="center"
-            borderBottomColor={isActive ? "app.accent" : "transparent"}
+            // The nav's sliding bar draws the active line over this border.
+            borderBottomColor="transparent"
             borderBottomWidth="2px"
             color={isActive ? "app.fg" : "app.muted"}
             fontSize="sm"
             fontWeight={isActive ? "semibold" : "medium"}
             textDecoration="none"
             whiteSpace="nowrap"
+            transitionProperty="colors"
+            transitionDuration="moderate"
             _hover={{
                 bg: "app.raised",
                 color: "app.fg",

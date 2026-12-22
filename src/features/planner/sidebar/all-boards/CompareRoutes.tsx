@@ -1,11 +1,23 @@
 import { Text } from "@chakra-ui/react"
-import { ARIEL_BOARD_ID, MAIN_BOARD_IDS } from "@config/boards"
+import { Fragment } from "react"
+import {
+    ALL_BOARDS_STAT_IDS,
+    BOARD_NAMES,
+    MAIN_BOARD_IDS,
+    type AllBoardsStatId,
+} from "@config/boards"
 import { useStatBoardSettings } from "@planner/hooks/useStatBoardSettings"
 import type { SharedAllocationState } from "@planner/hooks/useSharedAllocation"
 import { Section } from "@common/Section"
 import { Term } from "@common/Term"
 import { BudgetGroup } from "./BudgetGroup"
 import { RouteSelectRow } from "./RouteSelectRow"
+
+// Each stat board's allocated figure in its own color.
+const STAT_COLORS = {
+    ariel: "board.arielActive",
+    marchutan: "board.marchutanActive",
+} as const satisfies Record<AllBoardsStatId, string>
 
 type CompareRoutesProps = {
     classId: string
@@ -20,11 +32,14 @@ export const CompareRoutes = ({
     open,
     onOpenChange,
 }: CompareRoutesProps) => {
-    const { settings } = useStatBoardSettings(classId, "ariel")
+    const ariel = useStatBoardSettings(classId, "ariel")
+    const marchutan = useStatBoardSettings(classId, "marchutan")
 
-    const arielAllocated = allocation.snapshot.routeCosts.ariel
+    const statPoints: Record<AllBoardsStatId, number> = {
+        ariel: ariel.settings.points,
+        marchutan: marchutan.settings.points,
+    }
     const isSharedOver = allocation.remainingPoints < 0
-    const isArielOver = arielAllocated > settings.points
 
     return (
         <Section
@@ -36,14 +51,27 @@ export const CompareRoutes = ({
                     >
                         {allocation.allocatedPoints} / {allocation.totalPoints}
                     </Text>
-                    {" · "}
-                    <Text
-                        as="span"
-                        color={isArielOver ? "app.danger" : "board.arielActive"}
-                        title="Ariel points allocated"
-                    >
-                        {arielAllocated} / {settings.points}
-                    </Text>
+                    {ALL_BOARDS_STAT_IDS.map((board) => {
+                        const allocated = allocation.snapshot.routeCosts[board]
+                        const isOver = allocated > statPoints[board]
+
+                        return (
+                            <Fragment key={board}>
+                                {" · "}
+                                <Text
+                                    as="span"
+                                    color={
+                                        isOver
+                                            ? "app.danger"
+                                            : STAT_COLORS[board]
+                                    }
+                                    title={`${BOARD_NAMES[board]} points allocated`}
+                                >
+                                    {allocated} / {statPoints[board]}
+                                </Text>
+                            </Fragment>
+                        )
+                    })}
                 </Text>
             }
             open={open}
@@ -71,18 +99,21 @@ export const CompareRoutes = ({
                 ))}
             </BudgetGroup>
 
-            <BudgetGroup
-                title="Ariel points"
-                allocated={arielAllocated}
-                total={settings.points}
-            >
-                <RouteSelectRow
-                    layout={ARIEL_BOARD_ID}
-                    options={allocation.snapshot.planners.ariel}
-                    value={allocation.snapshot.selected.ariel}
-                    onChange={allocation.selectRoute}
-                />
-            </BudgetGroup>
+            {ALL_BOARDS_STAT_IDS.map((board) => (
+                <BudgetGroup
+                    key={board}
+                    title={`${BOARD_NAMES[board]} points`}
+                    allocated={allocation.snapshot.routeCosts[board]}
+                    total={statPoints[board]}
+                >
+                    <RouteSelectRow
+                        layout={board}
+                        options={allocation.snapshot.planners[board]}
+                        value={allocation.snapshot.selected[board]}
+                        onChange={allocation.selectRoute}
+                    />
+                </BudgetGroup>
+            ))}
         </Section>
     )
 }

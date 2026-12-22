@@ -152,3 +152,36 @@ describe("Azphel", () => {
         }
     })
 })
+
+describe("Marchutan", () => {
+    const layout = layouts.marchutan
+
+    it("has the game's 153 nodes, 232 points in all", () => {
+        let total = 0
+
+        for (const key of Object.keys(layout.nodeStats)) {
+            total += nodeCost(layout, positionOf(key))
+        }
+
+        expect(Object.keys(layout.nodeStats)).toHaveLength(152)
+        expect(layout.grid[7][7]).toBe("S")
+        expect(total).toBe(232)
+    })
+
+    it("has only its Weapon Damage Boost and Tolerance nodes as 4-point specials", () => {
+        for (const [key, node] of Object.entries(layout.nodeStats)) {
+            const isSpecial =
+                node === "weapon-damage-boost" ||
+                node === "weapon-damage-tolerance"
+
+            expect(nodeCost(layout, positionOf(key)) === 4).toBe(isSpecial)
+        }
+    })
+
+    it("puts Boost in the top left and bottom right corners, Tolerance in the others", () => {
+        expect(layout.nodeStats["0,0"]).toBe("weapon-damage-boost")
+        expect(layout.nodeStats["0,14"]).toBe("weapon-damage-tolerance")
+        expect(layout.nodeStats["14,0"]).toBe("weapon-damage-tolerance")
+        expect(layout.nodeStats["14,14"]).toBe("weapon-damage-boost")
+    })
+})

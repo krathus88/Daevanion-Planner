@@ -5,8 +5,8 @@ import { resolveAbilitiesByPosition } from "@planner/logic/abilityAssignments"
 import { CLASS_IDS, CLASS_NAMES, isClassId, loadClassPreset } from "./index"
 
 describe("class info", () => {
-    it("knows its eight classes", () => {
-        expect(CLASS_IDS).toHaveLength(8)
+    it("knows its nine classes", () => {
+        expect(CLASS_IDS).toHaveLength(9)
     })
 
     it("recognises class ids", () => {

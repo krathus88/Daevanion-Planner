@@ -1,4 +1,6 @@
-export type PrioritiesScope = "board" | "all" | "ariel"
+import type { AllBoardsStatId } from "@config/boards"
+
+export type PrioritiesScope = "board" | "all" | AllBoardsStatId
 
 const keyFor = (scope: PrioritiesScope) => `daevanion:priorities-open:${scope}`
 

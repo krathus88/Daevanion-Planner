@@ -252,6 +252,44 @@ describe("Ariel settings", () => {
     })
 })
 
+describe("Marchutan settings", () => {
+    const defaults = DEFAULT_STAT_BOARD_SETTINGS.marchutan
+
+    it("ranks only Marchutan's stats, with no points until the user says", () => {
+        expect(Object.keys(defaults.tiers)).toContain("weapon-damage-boost")
+        expect(Object.keys(defaults.tiers)).not.toContain("pvp-attack")
+        expect(defaults.ignored).toEqual(["marchutan-critical-hit-resist"])
+        expect(defaults.points).toBe(0)
+        expect(defaults.order).toEqual(DEFAULT_ARIEL_SETTINGS.order)
+    })
+
+    it("is kept apart from Ariel's and Azphel's", () => {
+        const settings = { ...defaults, points: 12 }
+
+        expect(writeStatBoardSettings(CLASS, "marchutan", settings)).toBeNull()
+        expect(readStatBoardSettings(CLASS, "marchutan")).toEqual(settings)
+        expect(readArielSettings(CLASS)).toBe(DEFAULT_ARIEL_SETTINGS)
+        expect(readStatBoardSettings(CLASS, "azphel")).toBe(
+            DEFAULT_STAT_BOARD_SETTINGS.azphel,
+        )
+    })
+
+    it("counts a taken combined node for both of its stats", () => {
+        writeBoardProgress(CLASS, "marchutan", {
+            ...progress,
+            plannedPath: ["0,11"],
+        })
+        const counts = readStatBoardNodeCounts(CLASS, "marchutan")
+
+        expect(layouts.marchutan.nodeStats["0,11"]).toBe(
+            "marchutan-attack-block",
+        )
+        expect(counts["marchutan-attack"]?.taken).toBe(1)
+        expect(counts["marchutan-block"]?.taken).toBe(1)
+        expect(counts["weapon-damage-boost"]).toEqual({ taken: 0, total: 4 })
+    })
+})
+
 describe("Azphel settings", () => {
     const defaults = DEFAULT_STAT_BOARD_SETTINGS.azphel
 
