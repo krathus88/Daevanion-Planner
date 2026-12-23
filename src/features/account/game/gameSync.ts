@@ -35,9 +35,11 @@ import {
 // Shugo Festival shop; v10: weekly purchase limits; v11: Command quests; v12:
 // bound crafting materials and Hidden Cube keys; v13: Ludra; v14: equipped
 // gear in crafting; v15: 63… bound materials; v16: Season Coins;
-// v17: the Odyle Energy shop's new limit ids), so each is applied once more.
-const APPLIED_KEY = "daevanion:game-applied:v17"
+// v17: the Odyle Energy shop's new limit ids; v18: Ascension Trial per
+// server), so each is applied once more.
+const APPLIED_KEY = "daevanion:game-applied:v18"
 const OLD_APPLIED_KEYS = [
+    "daevanion:game-applied:v17",
     "daevanion:game-applied:v16",
     "daevanion:game-applied:v15",
     "daevanion:game-applied:v14",

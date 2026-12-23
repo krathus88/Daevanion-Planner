@@ -65,7 +65,6 @@ describe("getCompanionLocks", () => {
                 "arena-1v1-wins",
                 "arena-participation",
                 "arena-wins",
-                "ascension-trial",
                 ITEMS_LOCK,
                 ENERGY_LOCK,
                 "ludra",
@@ -74,6 +73,7 @@ describe("getCompanionLocks", () => {
                 "supply-requests",
             ].sort(),
             "server:siel": [
+                "ascension-trial",
                 "duty-missions",
                 "invasion",
                 "odyle-craft-server",

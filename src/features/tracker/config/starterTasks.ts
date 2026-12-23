@@ -99,7 +99,7 @@ export const STARTER_TASKS: readonly TrackerTask[] = [
         name: "Ascension Trial",
         reset: "weekly",
         cap: 3,
-        shared: false,
+        shared: true,
         recharge: 3,
         bonusCap: 30,
     },

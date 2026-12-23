@@ -8,6 +8,7 @@ import {
     insertPreset,
     raiseOldCaps,
     renameOldPresets,
+    shareOldPresets,
     STARTER_IDS,
 } from "./presetTasks"
 
@@ -119,6 +120,19 @@ describe("renameOldPresets", () => {
                 STARTER_IDS,
             ).map((task) => task.name),
         ).toEqual(["Growth Dungeon", "Fissure"])
+    })
+})
+
+describe("shareOldPresets", () => {
+    it("counts a saved Ascension Trial per server, leaving other tasks", () => {
+        const trial = { ...getStarter("ascension-trial"), shared: false }
+        const nightmare = getStarter("nightmare")
+
+        expect(shareOldPresets([trial, nightmare, own])).toEqual([
+            { ...trial, shared: true },
+            nightmare,
+            own,
+        ])
     })
 })
 

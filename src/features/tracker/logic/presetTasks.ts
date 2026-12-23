@@ -106,6 +106,19 @@ export const renameOldPresets = (
     })
 }
 
+// Starter tasks the game made server-wide after release: Ascension Trial
+// (2026-12-23). Not tied to the save's known presets.
+const NOW_SHARED: readonly string[] = ["ascension-trial"]
+
+// Saved copies from when these were per character count per server too.
+export const shareOldPresets = (tasks: readonly TrackerTask[]) => {
+    return tasks.map((task) => {
+        return NOW_SHARED.includes(task.id) && !task.shared
+            ? { ...task, shared: true }
+            : task
+    })
+}
+
 // Starter caps that went up after release: task id → the old caps and the new
 // one. A saved copy still at an old cap takes the new one (one the user
 // changed keeps theirs). The Nightmare and Shugo Festival shards went 35 → 50

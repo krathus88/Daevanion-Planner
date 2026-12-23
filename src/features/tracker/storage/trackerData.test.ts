@@ -272,7 +272,8 @@ describe("parseTrackerData", () => {
                 name: "Trial",
                 reset: "weekly",
                 cap: 3,
-                shared: false,
+                // Per character when saved, per server since.
+                shared: true,
                 recharge: 3,
                 bonusCap: 30,
             },

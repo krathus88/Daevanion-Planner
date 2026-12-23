@@ -318,9 +318,11 @@ test.describe("tracker", () => {
         await openWithCharacters(page, ["Aria"])
 
         const aria = page.getByRole("article", { name: "Aria" })
-        const name = aria.getByText("Ascension Trial", { exact: true })
+        const name = aria
+            .getByRole("group", { name: "Daily" })
+            .getByText("Nightmare", { exact: true })
         const use = aria.getByRole("button", {
-            name: "Use one: Ascension Trial, Aria",
+            name: "Use one: Nightmare, Aria",
         })
         // Where the Use button sits against the name: beside it or under it.
         const place = async () => {

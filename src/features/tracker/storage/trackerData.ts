@@ -19,6 +19,7 @@ import {
     getNewIgnoredPresets,
     raiseOldCaps,
     renameOldPresets,
+    shareOldPresets,
     STARTER_IDS,
 } from "@tracker/logic/presetTasks"
 import type { ArenaRecord, TrackerData, TrackerTask } from "@tracker/types"
@@ -235,7 +236,9 @@ export const parseTrackerData = (value: unknown): TrackerData => {
                 ? null
                 : [
                       ...addNewPresets(
-                          raiseOldCaps(renameOldPresets(data.tasks, known)),
+                          shareOldPresets(
+                              raiseOldCaps(renameOldPresets(data.tasks, known)),
+                          ),
                           known,
                       ),
                   ],

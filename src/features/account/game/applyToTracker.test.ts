@@ -73,7 +73,7 @@ describe("applyToTracker", () => {
             base: 15,
             bonus: 865,
         })
-        expect(next.entries.a["ascension-trial"]).toEqual({
+        expect(next.entries["server:siel"]["ascension-trial"]).toEqual({
             period: periods.weekly,
             base: 0,
             bonus: 15,
@@ -136,7 +136,7 @@ describe("applyToTracker", () => {
         )
 
         expect(next.energy.a.base).toBe(0)
-        expect(next.entries.a["ascension-trial"]).toMatchObject({
+        expect(next.entries["server:siel"]["ascension-trial"]).toMatchObject({
             base: 0,
             bonus: 0,
         })
@@ -148,7 +148,7 @@ describe("applyToTracker", () => {
             snapshot({ counters: { "80000001": [9, 99] }, countersAt: AT }),
         )
 
-        expect(next.entries.a["ascension-trial"]).toMatchObject({
+        expect(next.entries["server:siel"]["ascension-trial"]).toMatchObject({
             base: 3,
             bonus: 30,
         })
@@ -185,7 +185,7 @@ describe("applyToTracker", () => {
             snapshot({ counters: { "80000001": [0, 15] }, countersAt: AT }),
         )
 
-        expect(next.entries.a?.["ascension-trial"]).toBeUndefined()
+        expect(next.entries["server:siel"]["ascension-trial"]).toBeUndefined()
     })
 
     it("marks the daily supply request done once an Emergency card is delivered", () => {

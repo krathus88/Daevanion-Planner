@@ -34,7 +34,7 @@ describe("STARTER_TASKS", () => {
         )
     })
 
-    it("lists a character's weeklies as Odyle, Ludra, Ascension Trial, Arena, Battlefield", () => {
+    it("lists a character's weeklies as Odyle, Ludra, Arena, Battlefield", () => {
         const weekly = STARTER_TASKS.filter((task) => {
             return task.reset === "weekly" && !task.shared
         })
@@ -43,7 +43,6 @@ describe("STARTER_TASKS", () => {
             "odyle-craft",
             "odyle-shop",
             "ludra",
-            "ascension-trial",
             "arena-wins",
             "arena-participation",
             "arena-1v1-wins",
@@ -90,12 +89,12 @@ describe("STARTER_TASKS", () => {
         ).toMatchObject({ shared: false, cap: 14, recharge: 2, bonusCap: 30 })
     })
 
-    it("tracks Ascension Trial per character as entries left, refilled weekly", () => {
+    it("tracks Ascension Trial per server as entries left, refilled weekly", () => {
         expect(
             STARTER_TASKS.find((task) => task.id === "ascension-trial"),
         ).toMatchObject({
             reset: "weekly",
-            shared: false,
+            shared: true,
             cap: 3,
             recharge: 3,
             bonusCap: 30,

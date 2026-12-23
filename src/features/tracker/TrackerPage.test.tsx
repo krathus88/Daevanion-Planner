@@ -287,7 +287,7 @@ describe("TrackerPage", () => {
 
         const aria = screen.getByRole("article", { name: "Aria" })
 
-        expect(within(aria).getByText("0/11")).toBeInTheDocument()
+        expect(within(aria).getByText("0/10")).toBeInTheDocument()
 
         await userEvent.click(
             within(aria).getByRole("button", {
@@ -295,7 +295,7 @@ describe("TrackerPage", () => {
             }),
         )
 
-        expect(within(aria).getByText("1/11")).toBeInTheDocument()
+        expect(within(aria).getByText("1/10")).toBeInTheDocument()
     })
 
     it("ticks a task with a cap of 1", async () => {
@@ -471,11 +471,11 @@ describe("TrackerPage", () => {
                 a: [...STARTS_IGNORED, "arena-wins"],
             })
         })
-        expect(within(aria).getByText("0/10")).toBeInTheDocument()
+        expect(within(aria).getByText("0/9")).toBeInTheDocument()
         // Other characters still count it.
         expect(
             within(screen.getByRole("article", { name: "Bran" })).getByText(
-                "0/11",
+                "0/10",
             ),
         ).toBeInTheDocument()
 
@@ -531,14 +531,14 @@ describe("TrackerPage", () => {
             screen.getByRole("button", { name: `One bonus more: ${label}` }),
         )
 
-        expect(within(siel).getByText("0/8")).toBeInTheDocument()
+        expect(within(siel).getByText("0/9")).toBeInTheDocument()
 
         await userEvent.click(
             screen.getByRole("button", { name: `All done: ${label}` }),
         )
 
         expect(screen.getByLabelText(`Entries left: ${label}`)).toHaveValue("0")
-        expect(within(siel).getByText("1/8")).toBeInTheDocument()
+        expect(within(siel).getByText("1/9")).toBeInTheDocument()
         expect(
             screen.getByLabelText(`Bonus tickets: ${label}`),
         ).toHaveTextContent("Bonus 1/30")
@@ -553,14 +553,14 @@ describe("TrackerPage", () => {
         const weekly = within(siel).getByRole("group", { name: "Weekly" })
 
         expect(daily).toHaveTextContent("0/3")
-        expect(weekly).toHaveTextContent("0/5")
+        expect(weekly).toHaveTextContent("0/6")
 
         await userEvent.click(
             screen.getByRole("button", { name: "Duty Missions, Siel: 5 of 5" }),
         )
 
         expect(daily).toHaveTextContent("1/3")
-        expect(weekly).toHaveTextContent("0/5")
+        expect(weekly).toHaveTextContent("0/6")
 
         // The Growth Dungeon refills weekly, so it's in the weekly box.
         await userEvent.click(
@@ -569,7 +569,7 @@ describe("TrackerPage", () => {
             }),
         )
 
-        expect(weekly).toHaveTextContent("1/5")
+        expect(weekly).toHaveTextContent("1/6")
     })
 
     it("tracks one-off goals per character in their own box, closed until opened", async () => {
@@ -771,7 +771,7 @@ describe("TrackerPage", () => {
         expect(
             screen.getByRole("button", { name: `${label}: 760, edit` }),
         ).toHaveTextContent("760/840 +0")
-        expect(within(aria).getByText("0/11")).toBeInTheDocument()
+        expect(within(aria).getByText("0/10")).toBeInTheDocument()
 
         await userEvent.click(
             screen.getByRole("button", { name: `${label}: 760, edit` }),
@@ -800,7 +800,7 @@ describe("TrackerPage", () => {
         expect(
             screen.getByRole("button", { name: `Spend 80: ${label}` }),
         ).toBeDisabled()
-        expect(within(aria).getByText("0/11")).toBeInTheDocument()
+        expect(within(aria).getByText("0/10")).toBeInTheDocument()
     })
 
     it("keeps Odyle Energy on a minimized card", async () => {
