@@ -1,7 +1,11 @@
 import { GAME_BOARDS } from "@account/game/gameIds"
+import type { GameBoards } from "@account/game/gameSync"
 import { ALL_BOARDS_IDS, BOARD_IDS, type BoardId } from "@config/boards"
 import { layouts } from "@planner/config/layouts"
-import type { GameReadings } from "@planner/hooks/useGameCheck"
+import type {
+    GameReadings,
+    StoredGameReadings,
+} from "@planner/hooks/useGameCheck"
 
 // The game numbers a board's cells 1-225, row by row, in a 15 x 15 grid with
 // the board centered in it (Ariel and Azphel fill it, the main boards sit 1-2 cells in).
@@ -34,6 +38,36 @@ export const toGameReadings = (boards: Record<string, number[]>) => {
         }
 
         readings[boardId] = acquired
+    }
+
+    return readings
+}
+
+// Each checked board's acquired nodes now: the latest its character's
+// companion sent, else (a screenshot, or a character no longer there) as read.
+export const followGameBoards = (
+    stored: StoredGameReadings,
+    characters: readonly GameBoards[],
+) => {
+    const readings: GameReadings = {}
+
+    for (const boardId of BOARD_IDS) {
+        const reading = stored[boardId]
+
+        if (!reading) {
+            continue
+        }
+
+        const source = reading.source
+        const character = characters.find((candidate) => {
+            return (
+                candidate.name === source?.name &&
+                candidate.server === source.server
+            )
+        })
+        const latest = character && toGameReadings(character.boards)[boardId]
+
+        readings[boardId] = latest ?? reading.acquired
     }
 
     return readings

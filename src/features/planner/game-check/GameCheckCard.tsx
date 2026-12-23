@@ -67,7 +67,10 @@ export const GameCheckCard = ({ scope }: GameCheckCardProps) => {
         const boardIds = pickCheckedBoards(readings, scope, layoutName)
 
         for (const boardId of boardIds) {
-            gameCheck.addReading(boardId, readings[boardId] ?? [])
+            gameCheck.addReading(boardId, readings[boardId] ?? [], {
+                name: character.name,
+                server: character.server,
+            })
         }
 
         if (scope === "board") {
