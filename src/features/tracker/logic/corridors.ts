@@ -2,15 +2,17 @@ import {
     CORRIDOR_TASK,
     CORRIDORS,
     getCorridorTaskId,
+    PITY_CHESTS,
+    PITY_CORRIDOR_TASK,
 } from "@account/game/gameIds"
 import type { TaskGroup } from "@tracker/logic/trackerCards"
-import type { CorridorRecord, TrackerTask } from "@tracker/types"
+import type { CorridorRecord, PityRecord, TrackerTask } from "@tracker/types"
 
 // How a character's Corridors task looks this siege period.
 export type CorridorView = {
     // The corridors its server's faction holds (artifact ids), each its own
-    // 0/1 row; null while none are known since the siege (the task stays as
-    // set up).
+    // 0/1 row, or none (the pity corridor's row); null while none are known
+    // since the siege (the task stays as set up).
     artifacts: readonly string[] | null
     // While the companion runs: its entrances weren't read since the siege
     // (the game sends them on entering the Abyss), so the rows warn.
@@ -29,6 +31,7 @@ export const getCorridorName = (artifact: string) => {
 export const getCorridorView = (
     hold: CorridorRecord | undefined,
     left: CorridorRecord | undefined,
+    pity: PityRecord | undefined,
     siegePeriod: number,
     companionUsed: boolean,
 ): CorridorView | null => {
@@ -43,15 +46,25 @@ export const getCorridorView = (
         unknown:
             companionUsed &&
             (!held ||
-                (hold.artifacts.length > 0 &&
-                    getCorridorsUsed(hold, left) === null)),
+                (hold.artifacts.length > 0
+                    ? getCorridorsUsed(hold, left) === null
+                    : getPityUsed(hold, pity) === null)),
     }
 }
 
-// The rows a Corridors task shows for a view: one per held corridor.
+// The rows a Corridors task shows for a view: one per held corridor, or the
+// pity corridor's chests when the faction holds none.
 const getCorridorRows = (task: TrackerTask, artifacts: readonly string[]) => {
     if (artifacts.length === 0) {
-        return [{ ...task, cap: 0, subtitle: "None held" }]
+        return [
+            {
+                ...task,
+                id: PITY_CORRIDOR_TASK,
+                name: "Pity Corridor",
+                subtitle: "Chests",
+                cap: PITY_CHESTS,
+            },
+        ]
     }
 
     return artifacts.map((artifact): TrackerTask => {
@@ -103,4 +116,18 @@ export const getCorridorsUsed = (
     return hold.artifacts.filter((artifact) => {
         return !left.artifacts.includes(artifact)
     })
+}
+
+// The pity corridor's chests claimed, once the character's were read after a
+// siege that left its faction no artifact. Null while unknown, or with
+// corridors held.
+export const getPityUsed = (
+    hold: CorridorRecord,
+    pity: PityRecord | undefined,
+) => {
+    if (hold.artifacts.length > 0 || pity === undefined || pity.at < hold.at) {
+        return null
+    }
+
+    return Math.max(PITY_CHESTS - pity.left, 0)
 }

@@ -41,6 +41,7 @@ export const TrackerPage = () => {
         arena,
         corridorHolds,
         corridorsLeft,
+        pityLeft,
         declined,
         notes,
         membership,
@@ -194,6 +195,7 @@ export const TrackerPage = () => {
                                 ignored={ignored}
                                 corridorHolds={corridorHolds}
                                 corridorsLeft={corridorsLeft}
+                                pityLeft={pityLeft}
                                 companionUsed={companionUsed}
                                 periods={periods}
                                 playingId={findPlayingId(companion, characters)}

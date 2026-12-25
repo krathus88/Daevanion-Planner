@@ -31,6 +31,7 @@ const tracker = (
             arena: {},
             corridorHolds: {},
             corridorsLeft: {},
+            pityLeft: {},
             declined: [],
             notes: {},
             membership: true,

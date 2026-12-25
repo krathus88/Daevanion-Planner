@@ -41,6 +41,7 @@ const DATA: TrackerData = {
     arena: {},
     corridorHolds: {},
     corridorsLeft: {},
+    pityLeft: {},
     declined: [],
     membership: false,
 }
@@ -323,6 +324,7 @@ describe("readTrackerData", () => {
             arena: {},
             corridorHolds: {},
             corridorsLeft: {},
+            pityLeft: {},
             declined: [],
             membership: true,
         })

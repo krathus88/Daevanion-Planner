@@ -36,9 +36,10 @@ import {
 // bound crafting materials and Hidden Cube keys; v13: Ludra; v14: equipped
 // gear in crafting; v15: 63… bound materials; v16: Season Coins;
 // v17: the Odyle Energy shop's new limit ids; v18: Ascension Trial per
-// server), so each is applied once more.
-const APPLIED_KEY = "daevanion:game-applied:v18"
+// server; v19: the pity corridor), so each is applied once more.
+const APPLIED_KEY = "daevanion:game-applied:v19"
 const OLD_APPLIED_KEYS = [
+    "daevanion:game-applied:v18",
     "daevanion:game-applied:v17",
     "daevanion:game-applied:v16",
     "daevanion:game-applied:v15",
@@ -242,7 +243,9 @@ export const readGameSections = () => {
             snapshot.supply && "supply",
             snapshot.duty && "duty",
             snapshot.arena && "arena",
-            snapshot.corridorsAt !== undefined && "corridors",
+            (snapshot.corridorsAt !== undefined ||
+                snapshot.pityAt !== undefined) &&
+                "corridors",
             snapshot.professions && "professions",
             ...Object.keys(snapshot.crafts ?? {}).map((id) => `crafts.${id}`),
             ...Object.keys(snapshot.shops ?? {}).map((id) => `shops.${id}`),

@@ -67,6 +67,7 @@ const data = (overrides: Partial<TrackerData> = {}): TrackerData => {
         arena: {},
         corridorHolds: {},
         corridorsLeft: {},
+        pityLeft: {},
         declined: [],
         membership: true,
         ...overrides,

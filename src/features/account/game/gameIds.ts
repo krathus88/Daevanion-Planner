@@ -17,8 +17,8 @@ export const GAME_CLASSES: Record<number, ClassId> = {
     26: "sorcerer",
     30: "cleric",
     34: "chanter",
-    // From the pattern, not yet seen on a real character.
-    38: "brawler",
+    // Skips 38 and 42 (Krabby, 2026-12-25).
+    46: "brawler",
 }
 
 // Server numbers follow the pair order: 1301-1323 Elyos, 2301-2323
@@ -82,6 +82,11 @@ export const CORRIDORS = [
 export const getCorridorTaskId = (artifact: string) => {
     return `${CORRIDOR_TASK}:${artifact}`
 }
+
+// The row of the pity corridor, which a faction holding no artifact gets
+// instead: its chests per character after each siege.
+export const PITY_CORRIDOR_TASK = getCorridorTaskId("pity")
+export const PITY_CHESTS = 3
 
 export const isCorridorTask = (taskId: string) => {
     return taskId === CORRIDOR_TASK || taskId.startsWith(`${CORRIDOR_TASK}:`)

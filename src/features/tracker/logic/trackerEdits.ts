@@ -211,6 +211,7 @@ export const removeCharacter = (data: TrackerData, id: string): TrackerData => {
         seasonCoins: dropKey(data.seasonCoins, id),
         arena: dropKey(data.arena, id),
         corridorsLeft: dropKey(data.corridorsLeft, id),
+        pityLeft: dropKey(data.pityLeft, id),
         notes: dropKey(data.notes, id),
     }
 }

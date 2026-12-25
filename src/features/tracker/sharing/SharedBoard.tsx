@@ -82,6 +82,7 @@ export const SharedBoard = ({
                     ignored={getSharedIgnored(data.ignored, choices)}
                     corridorHolds={data.corridorHolds}
                     corridorsLeft={data.corridorsLeft}
+                    pityLeft={data.pityLeft}
                     companionUsed={false}
                     periods={periods}
                     gear={tracker.gear}

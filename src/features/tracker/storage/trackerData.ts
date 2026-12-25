@@ -48,6 +48,7 @@ const EMPTY_DATA: TrackerData = {
     arena: {},
     corridorHolds: {},
     corridorsLeft: {},
+    pityLeft: {},
     declined: [],
     notes: {},
     membership: true,
@@ -155,6 +156,11 @@ const CorridorRecordSchema = v.object({
     artifacts: itemsOf(v.string()),
 })
 
+const PityRecordSchema = v.object({
+    at: wholeNumber(0),
+    left: wholeNumber(0),
+})
+
 // Empty notes are dropped, overlong ones cut.
 const NoteSchema = v.pipe(
     v.object({
@@ -213,6 +219,7 @@ const TrackerDataSchema = v.object({
     arena: validEntries(ArenaRecordSchema),
     corridorHolds: validEntries(CorridorRecordSchema),
     corridorsLeft: validEntries(CorridorRecordSchema),
+    pityLeft: validEntries(PityRecordSchema),
     declined: strings,
     notes: validEntries(NoteSchema),
     // Saves from before it existed assume the membership.

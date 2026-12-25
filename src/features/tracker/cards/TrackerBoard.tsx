@@ -43,6 +43,8 @@ type TrackerBoardProps = {
     corridorHolds: TrackerData["corridorHolds"]
     // Corridor entrances each character has left (read since the siege?).
     corridorsLeft: TrackerData["corridorsLeft"]
+    // Pity corridor chests each character has left (the same way).
+    pityLeft: TrackerData["pityLeft"]
     companionUsed: boolean
     periods: ResetPeriods
     // The character the companion app says is being played.
@@ -80,6 +82,7 @@ export const TrackerBoard = ({
     ignored,
     corridorHolds,
     corridorsLeft,
+    pityLeft,
     companionUsed,
     periods,
     playingId,
@@ -109,6 +112,7 @@ export const TrackerBoard = ({
         getCorridorView(
             corridorHolds[character.server],
             corridorsLeft[character.id],
+            pityLeft[character.id],
             periods.siege,
             companionUsed,
         ),

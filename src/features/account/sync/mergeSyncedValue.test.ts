@@ -131,6 +131,7 @@ describe("mergeSyncedValue: tracker", () => {
             arena: {},
             corridorHolds: {},
             corridorsLeft: {},
+            pityLeft: {},
             declined: [],
             membership: true,
         })

@@ -330,6 +330,15 @@ const (
 	LastCorridorCounter  = 10000012
 )
 
+// PityCounter is the pity corridor's chests left: the corridor (map 503757) a
+// faction holding no artifact gets after a siege, 3 chests per character. The
+// first Abyss load after the siege sends it at 3, then each chest takes one
+// (2026-12-25, Krathy). Login's list has it at 0 before that and once used.
+const PityCounter = 208
+
+// LowerReshanta is the Abyss map the corridors open from (ParseZone).
+const LowerReshanta = 20
+
 // IsCorridorCounter says whether a counter is a corridor entrance.
 func IsCorridorCounter(id uint32) bool {
 	return id >= FirstCorridorCounter && id <= LastCorridorCounter

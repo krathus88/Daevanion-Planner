@@ -215,6 +215,7 @@ export const useTrackerData = () => {
         arena: data.arena,
         corridorHolds: data.corridorHolds,
         corridorsLeft: data.corridorsLeft,
+        pityLeft: data.pityLeft,
         declined: data.declined,
         notes: data.notes,
         membership: data.membership,

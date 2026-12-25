@@ -140,6 +140,7 @@ describe("mergeTrackerData", () => {
             arena: {},
             corridorHolds: {},
             corridorsLeft: {},
+            pityLeft: {},
             declined: [],
             membership: true,
         })
@@ -274,14 +275,17 @@ describe("mergeTrackerData", () => {
                 siel: { period: 7, at: 2000, artifacts: ["1001"] },
             },
             corridorsLeft: { a: { period: 7, at: 3000, artifacts: [] } },
+            pityLeft: { a: { at: 3000, left: 0 } },
         }
         const newer = {
             corridorHolds: { siel: { period: 6, at: 1000, artifacts: [] } },
             corridorsLeft: { a: { period: 7, at: 4000, artifacts: ["1001"] } },
+            pityLeft: { a: { at: 2000, left: 3 } },
         }
         const merged = mergeTrackerData(newer, older)
 
         expect(merged.corridorHolds.siel.artifacts).toEqual(["1001"])
         expect(merged.corridorsLeft.a.at).toBe(4000)
+        expect(merged.pityLeft.a).toEqual({ at: 3000, left: 0 })
     })
 })

@@ -78,6 +78,12 @@ export type CorridorRecord = {
     artifacts: string[]
 }
 
+// Chests a character has left in the pity corridor, read at `at`.
+export type PityRecord = {
+    at: number
+    left: number
+}
+
 export type TrackerData = {
     characters: TrackerCharacter[]
     // Null until the user edits the list; the starter list is used instead.
@@ -113,6 +119,8 @@ export type TrackerData = {
     corridorHolds: Record<string, CorridorRecord>
     // Corridor entrances each character has left, by character id.
     corridorsLeft: Record<string, CorridorRecord>
+    // Pity corridor chests each character has left, by character id.
+    pityLeft: Record<string, PityRecord>
     // Characters the companion app sent that the user chose not to add, as
     // "<server id>:<name in lower case>": not asked about again.
     declined: string[]

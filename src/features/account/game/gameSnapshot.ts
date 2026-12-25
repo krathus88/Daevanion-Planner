@@ -78,6 +78,10 @@ export type GameSnapshot = {
     // means none.
     corridors?: string[]
     corridorsAt?: number
+    // Chests left in the pity corridor, as known at pityAt (only once the
+    // character entered the Abyss): missing with pityAt set means none.
+    pity?: number
+    pityAt?: number
     // Artifact id → faction holding it (0 none, 1 Elyos, 2 Asmodians), and
     // when the last Artifact Siege ended (ms).
     artifacts?: Record<string, number>
@@ -156,6 +160,8 @@ const SectionsSchema = v.object({
     arenaAt: time,
     corridors: section(itemsOf(v.string())),
     corridorsAt: time,
+    pity: section(count),
+    pityAt: time,
     artifacts: section(entriesOf(count)),
     siegeEnd: time,
     artifactsAt: time,
@@ -190,6 +196,7 @@ export const getSnapshotTime = (snapshot: GameSnapshot) => {
         snapshot.progressAt ?? 0,
         snapshot.arenaAt ?? 0,
         snapshot.corridorsAt ?? 0,
+        snapshot.pityAt ?? 0,
         snapshot.artifactsAt ?? 0,
         snapshot.shopsAt ?? 0,
         snapshot.limitsAt ?? 0,

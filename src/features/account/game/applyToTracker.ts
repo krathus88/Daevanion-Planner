@@ -1,6 +1,6 @@
 import { getServer } from "@timers/config/servers"
 import { getArenaTaskWeek, updateArenaRecord } from "@tracker/logic/arenaWeeks"
-import { getCorridorsUsed } from "@tracker/logic/corridors"
+import { getCorridorsUsed, getPityUsed } from "@tracker/logic/corridors"
 import { getEnergyPeriod } from "@tracker/logic/odyleEnergy"
 import { getResetPeriods } from "@tracker/logic/resetPeriods"
 import { getTaskOwner } from "@tracker/logic/taskOwners"
@@ -35,6 +35,7 @@ import {
     HIDDEN_CUBE_KEYS,
     LIMIT_TASKS,
     OATH_COIN,
+    PITY_CORRIDOR_TASK,
     SHOP_TASKS,
     SUPPLY_TASK,
     TASK_COUNTERS,
@@ -515,7 +516,8 @@ export const toCorridorHold = (
 
 // Sets the corridor rows of every character on the server whose entrances
 // were read since its siege: each held corridor is its own row, done once
-// its entrance is used.
+// its entrance is used. With none held, the pity corridor's row counts the
+// chests claimed.
 const countCorridors = (data: TrackerData, serverId: string) => {
     const task = getTasks(data).find((item) => item.id === CORRIDOR_TASK)
     const hold = data.corridorHolds[serverId]
@@ -527,6 +529,23 @@ const countCorridors = (data: TrackerData, serverId: string) => {
     let next = data
 
     for (const other of data.characters) {
+        const claimed =
+            other.server === serverId
+                ? getPityUsed(hold, data.pityLeft[other.id])
+                : null
+
+        if (claimed !== null) {
+            next = {
+                ...next,
+                counts: setOwnerItem(
+                    next.counts,
+                    other.id,
+                    PITY_CORRIDOR_TASK,
+                    { period: hold.period, count: claimed },
+                ),
+            }
+        }
+
         const used =
             other.server === serverId
                 ? getCorridorsUsed(hold, data.corridorsLeft[other.id])
@@ -592,6 +611,7 @@ const applyCorridors = (
 ) => {
     let holds = data.corridorHolds
     let left = data.corridorsLeft
+    let pity = data.pityLeft
 
     if (snapshot.artifacts && snapshot.siegeEnd !== undefined) {
         const hold = toCorridorHold(
@@ -622,12 +642,35 @@ const applyCorridors = (
         }
     }
 
-    if (holds === data.corridorHolds && left === data.corridorsLeft) {
+    if (snapshot.pityAt !== undefined) {
+        const before = pity[character.id]
+
+        if (before === undefined || before.at <= snapshot.pityAt) {
+            pity = {
+                ...pity,
+                [character.id]: {
+                    at: snapshot.pityAt,
+                    left: snapshot.pity ?? 0,
+                },
+            }
+        }
+    }
+
+    if (
+        holds === data.corridorHolds &&
+        left === data.corridorsLeft &&
+        pity === data.pityLeft
+    ) {
         return data
     }
 
     return countCorridors(
-        { ...data, corridorHolds: holds, corridorsLeft: left },
+        {
+            ...data,
+            corridorHolds: holds,
+            corridorsLeft: left,
+            pityLeft: pity,
+        },
         character.server,
     )
 }

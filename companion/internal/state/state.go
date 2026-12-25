@@ -57,9 +57,18 @@ type Character struct {
 	Entered map[uint32]bool
 	// Corridor entrances open, by counter id, once known (CorridorsAt): the
 	// game opens them on entering the Abyss. Login's counter list has them
-	// all closed, used or not, so a list with none open says nothing.
-	Corridors   map[uint32]bool
-	CorridorsAt time.Time
+	// all closed, used or not, so a list with none open says nothing until
+	// an Abyss load after it sends none either (corridorsUnsent): all used.
+	Corridors       map[uint32]bool
+	CorridorsAt     time.Time
+	corridorsUnsent bool
+	// Chests left in the pity corridor (game.PityCounter), once known
+	// (PityAt). The game sends them on the first Abyss load after the siege;
+	// an Abyss load after a login without them (pityUnsent, set by login's
+	// list) means none are left.
+	Pity       int
+	PityAt     time.Time
+	pityUnsent bool
 	// Shop id → entry → how many the character bought ever, for the shops
 	// opened this run (game.TypeShopCounts).
 	Shops   map[uint32]map[uint32]int
@@ -283,7 +292,20 @@ func (t *Tracker) reader(m wire.Message) func(*Character, time.Time) {
 			t.Log("Couldn't read the artifact owners (%d bytes)", len(m.Body))
 			return nil
 		}
+		abyssLoad := m.Type() == game.TypeArtifacts
 		return func(c *Character, now time.Time) {
+			// The game sends open entrances and the pity corridor's chests
+			// before this: none sent, none left.
+			if abyssLoad && c.Zone == game.LowerReshanta {
+				if c.corridorsUnsent {
+					c.Corridors = nil
+					c.CorridorsAt = now
+				}
+				if c.pityUnsent {
+					c.Pity = 0
+					c.PityAt = now
+				}
+			}
 			// 07e3 comes every ~10 s: only a change is news.
 			if c.Artifacts != nil && reflect.DeepEqual(*c.Artifacts, artifacts) {
 				return
@@ -301,14 +323,26 @@ func (t *Tracker) reader(m wire.Message) func(*Character, time.Time) {
 			c.Counters = counters
 			c.CountersAt = now
 			open := make(map[uint32]bool)
+			listed := false
 			for id, counter := range counters {
-				if game.IsCorridorCounter(id) && counter.Open {
+				if !game.IsCorridorCounter(id) {
+					continue
+				}
+				listed = true
+				if counter.Open {
 					open[id] = true
 				}
 			}
+			c.corridorsUnsent = listed && len(open) == 0
 			if len(open) > 0 {
 				c.Corridors = open
 				c.CorridorsAt = now
+			}
+			pity, pityListed := counters[game.PityCounter]
+			c.pityUnsent = pityListed && pity.Value == 0
+			if pity.Value > 0 {
+				c.Pity = int(pity.Value)
+				c.PityAt = now
 			}
 		}
 	case game.TypeCounterChange:
@@ -321,6 +355,7 @@ func (t *Tracker) reader(m wire.Message) func(*Character, time.Time) {
 			// gone from then on (user-told), though the game clears it only
 			// 130 s later.
 			if game.IsCorridorCounter(counter.ID) {
+				c.corridorsUnsent = false
 				switch {
 				case counter.Open && game.IsCorridorMap(c.Zone):
 					c.Entered = copyMap(c.Entered)
@@ -336,6 +371,11 @@ func (t *Tracker) reader(m wire.Message) func(*Character, time.Time) {
 					delete(c.Corridors, counter.ID)
 				}
 				c.CorridorsAt = now
+			}
+			if counter.ID == game.PityCounter {
+				c.Pity = int(counter.Value)
+				c.PityAt = now
+				c.pityUnsent = false
 			}
 			if c.Counters == nil {
 				return
@@ -726,6 +766,10 @@ type Snapshot struct {
 	// Abyss this run): none left is an empty list.
 	Corridors   []string `json:"corridors,omitempty"`
 	CorridorsAt int64    `json:"corridorsAt,omitempty"`
+	// Chests left in the pity corridor, as known at pityAt (missing until the
+	// character entered the Abyss this run): 0 is left out.
+	Pity   int   `json:"pity,omitempty"`
+	PityAt int64 `json:"pityAt,omitempty"`
 	// Artifact id → faction holding it (0 none, 1 Elyos, 2 Asmodians), and
 	// when the last Artifact Siege ended (ms).
 	Artifacts   map[string]int `json:"artifacts,omitempty"`
@@ -784,6 +828,9 @@ func (s Snapshot) Keep(previous Snapshot) Snapshot {
 	}
 	if s.CorridorsAt == 0 {
 		s.Corridors, s.CorridorsAt = previous.Corridors, previous.CorridorsAt
+	}
+	if s.PityAt == 0 {
+		s.Pity, s.PityAt = previous.Pity, previous.PityAt
 	}
 	if s.Artifacts == nil {
 		s.Artifacts, s.SiegeEnd, s.ArtifactsAt = previous.Artifacts, previous.SiegeEnd, previous.ArtifactsAt
@@ -904,6 +951,11 @@ func (c *Character) Snapshot() Snapshot {
 		}
 		sort.Strings(s.Corridors)
 		s.CorridorsAt = millis(c.CorridorsAt)
+	}
+
+	if !c.PityAt.IsZero() {
+		s.Pity = c.Pity
+		s.PityAt = millis(c.PityAt)
 	}
 
 	if c.Artifacts != nil {

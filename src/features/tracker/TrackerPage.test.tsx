@@ -60,6 +60,7 @@ const withCharacters = () => {
         arena: {},
         corridorHolds: {},
         corridorsLeft: {},
+        pityLeft: {},
         declined: [],
         membership: true,
     })

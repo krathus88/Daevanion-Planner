@@ -545,11 +545,113 @@ func TestCorridorsUnknownAtLogin(t *testing.T) {
 	}
 }
 
+// All used before the companion ran (Kryx's recording, 2026-11-13 13:53): an
+// Abyss load after login's all-closed list opens none.
+func TestCorridorsUsedBefore(t *testing.T) {
+	closed := counters(corridor(10000001, false), corridor(10000002, false))
+	tr := NewTracker()
+	tr.Handle("a", character("Testchar", 30), now)
+	// Joined midway, no list read: nothing to tell from.
+	tr.Handle("a", zone(20), now)
+	tr.Handle("a", msg(game.TypeArtifacts, noArtifacts()), now)
+	tr.Handle("a", closed, now)
+	tr.Handle("a", zone(1010), now)
+	tr.Handle("a", msg(game.TypeArtifactsWorld, noArtifacts()), now)
+	if got := tr.All()[0]; got.CorridorsAt != 0 {
+		t.Fatalf("known before the Abyss, at %d", got.CorridorsAt)
+	}
+	tr.Handle("a", zone(20), now)
+	tr.Handle("a", msg(game.TypeArtifacts, noArtifacts()), now)
+	if got := tr.All()[0]; len(got.Corridors) != 0 || got.CorridorsAt != now.UnixMilli() {
+		t.Fatalf("in the Abyss %+v at %d", got.Corridors, got.CorridorsAt)
+	}
+	// Entrances the Abyss did open stay open on its load.
+	tr.Handle("a", closed, now)
+	tr.Handle("a", zone(20), now)
+	tr.Handle("a", msg(game.TypeCounterChange, join([]byte{0}, corridor(10000001, true))), now)
+	tr.Handle("a", msg(game.TypeCounterChange, join([]byte{0}, corridor(10000003, false))), now)
+	tr.Handle("a", msg(game.TypeArtifacts, noArtifacts()), now)
+	if got := tr.All()[0].Corridors; len(got) != 1 || got[0] != "10000001" {
+		t.Fatalf("opened in the Abyss %v", got)
+	}
+}
+
 func TestKeepCorridors(t *testing.T) {
 	previous := Snapshot{Version: SnapshotVersion, Corridors: []string{"10000001"}, CorridorsAt: 5}
 	got := Snapshot{Version: SnapshotVersion, Counters: map[string][2]uint64{}, CountersAt: 9}.Keep(previous)
 	if len(got.Corridors) != 1 || got.CorridorsAt != 5 {
 		t.Fatalf("kept %+v at %d", got.Corridors, got.CorridorsAt)
+	}
+}
+
+func pity(left byte) []byte {
+	if left == 0 {
+		return join([]byte{0}, u32(game.PityCounter))
+	}
+	return join([]byte{4}, u32(game.PityCounter), []byte{left})
+}
+
+func noArtifacts() []byte {
+	return join([]byte{1}, u32(1001), []byte{3, 2}, u64(1798143166000), u64(1798315200000), []byte{1},
+		u32(1001), u32(1), []byte{2}, make([]byte, 8))
+}
+
+// The pity corridor, as in Krathy's recording (2026-12-25 12:30): the Abyss
+// sends 3 chests, each one claimed takes one, and later loads send nothing.
+func TestPityCorridor(t *testing.T) {
+	tr := NewTracker()
+	tr.Handle("a", msg(game.TypeLogin, nil), now)
+	tr.Handle("a", counters(pity(0)), now)
+	tr.Handle("a", zone(20), now)
+	tr.Handle("a", msg(game.TypeCounterChange, join([]byte{0}, pity(3))), now)
+	tr.Handle("a", character("Testchar", 34), now)
+	tr.Handle("a", msg(game.TypeArtifacts, noArtifacts()), now)
+	if got := tr.All()[0]; got.Pity != 3 || got.PityAt == 0 {
+		t.Fatalf("entering the Abyss: %d at %d", got.Pity, got.PityAt)
+	}
+	tr.Handle("a", zone(503757), now)
+	for left := 2; left >= 0; left-- {
+		tr.Handle("a", msg(game.TypeCounterChange, join([]byte{0}, pity(byte(left)))), now)
+		if got := tr.All()[0]; got.Pity != left {
+			t.Fatalf("after a chest: %d, want %d", got.Pity, left)
+		}
+	}
+	// Logging in again with chests left lists them.
+	tr.Handle("a", counters(pity(2)), now)
+	tr.Handle("a", zone(20), now)
+	tr.Handle("a", msg(game.TypeArtifacts, noArtifacts()), now)
+	if got := tr.All()[0]; got.Pity != 2 {
+		t.Fatalf("listed at login: %d", got.Pity)
+	}
+}
+
+// Used before the companion ran (CoolDown, same recording): login's list says
+// 0 either way, an Abyss load without the counter means none are left.
+func TestPityCorridorUsedBefore(t *testing.T) {
+	tr := NewTracker()
+	tr.Handle("a", character("Testchar", 10), now)
+	// Joined midway, no list read: nothing to tell from.
+	tr.Handle("a", zone(20), now)
+	tr.Handle("a", msg(game.TypeArtifacts, noArtifacts()), now)
+	if got := tr.All()[0]; got.PityAt != 0 {
+		t.Fatalf("known without login's list, at %d", got.PityAt)
+	}
+	tr.Handle("a", counters(pity(0)), now)
+	tr.Handle("a", zone(1010), now)
+	tr.Handle("a", msg(game.TypeArtifactsWorld, noArtifacts()), now)
+	if got := tr.All()[0]; got.PityAt != 0 {
+		t.Fatalf("known outside the Abyss, at %d", got.PityAt)
+	}
+	tr.Handle("a", zone(20), now)
+	tr.Handle("a", msg(game.TypeArtifacts, noArtifacts()), now)
+	got := tr.All()[0]
+	if got.Pity != 0 || got.PityAt != now.UnixMilli() {
+		t.Fatalf("in the Abyss: %d at %d", got.Pity, got.PityAt)
+	}
+	// Kept when a later snapshot lacks it.
+	previous := Snapshot{Version: SnapshotVersion, Pity: 2, PityAt: 5}
+	if kept := (Snapshot{Version: SnapshotVersion}).Keep(previous); kept.Pity != 2 || kept.PityAt != 5 {
+		t.Fatalf("kept %d at %d", kept.Pity, kept.PityAt)
 	}
 }
 

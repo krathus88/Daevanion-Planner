@@ -31,6 +31,7 @@ const data = (overrides: Partial<TrackerData> = {}): TrackerData => {
         arena: {},
         corridorHolds: {},
         corridorsLeft: {},
+        pityLeft: {},
         declined: [],
         membership: true,
         ...overrides,
@@ -476,6 +477,35 @@ describe("applyToTracker", () => {
             )
 
             expect(next.counts.a).toBeUndefined()
+        })
+
+        // Asmodians took all three (2026-12-25): the pity corridor instead.
+        it("counts the pity corridor's chests when none is held", () => {
+            const lost = { "1001": 2, "1002": 2, "1003": 2 }
+            const read = (pity: number | undefined, pityAt: number) => {
+                return applyToTracker(
+                    twoOnSiel,
+                    snapshot({
+                        artifacts: lost,
+                        siegeEnd: SIEGE_END,
+                        artifactsAt: LATER,
+                        pity: pity,
+                        pityAt: pityAt,
+                    }),
+                )
+            }
+            const period = getResetPeriods(SIEGE_END).siege
+
+            expect(read(3, LATER).counts.a).toEqual({
+                "corridors:pity": { period, count: 0 },
+            })
+            // None left is left out of the snapshot.
+            expect(read(undefined, LATER).counts.a).toEqual({
+                "corridors:pity": { period, count: 3 },
+            })
+            expect(read(undefined, LATER).counts.b).toBeUndefined()
+            // Read before the siege ended: says nothing about this one.
+            expect(read(undefined, SIEGE_END - 1).counts.a).toBeUndefined()
         })
 
         describe("shared by another member", () => {

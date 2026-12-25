@@ -4,6 +4,7 @@ import {
     getCorridorName,
     getCorridorsUsed,
     getCorridorView,
+    getPityUsed,
     withCorridorView,
 } from "./corridors"
 
@@ -12,47 +13,64 @@ const readAfter = { period: 7, at: 2000, artifacts: ["1002"] }
 
 describe("getCorridorView", () => {
     it("lists the corridors held this siege", () => {
-        expect(getCorridorView(hold, readAfter, 7, true)).toEqual({
+        expect(getCorridorView(hold, readAfter, undefined, 7, true)).toEqual({
             artifacts: ["1001", "1002"],
             unknown: false,
         })
+    })
+
+    it("knows the pity corridor once its chests are read after the siege", () => {
+        const none = { ...hold, artifacts: [] }
+
         expect(
-            getCorridorView({ ...hold, artifacts: [] }, undefined, 7, true),
+            getCorridorView(none, undefined, { at: 2000, left: 0 }, 7, true),
         ).toEqual({ artifacts: [], unknown: false })
+        expect(
+            getCorridorView(none, readAfter, { at: 500, left: 0 }, 7, true),
+        ).toEqual({ artifacts: [], unknown: true })
+        expect(getCorridorView(none, undefined, undefined, 7, false)).toEqual({
+            artifacts: [],
+            unknown: false,
+        })
     })
 
     // Login sends no entrances: the game sends them only in the Abyss.
     it("is unknown until the entrances are read after the siege", () => {
-        expect(getCorridorView(hold, undefined, 7, true)).toEqual({
+        expect(getCorridorView(hold, undefined, undefined, 7, true)).toEqual({
             artifacts: ["1001", "1002"],
             unknown: true,
         })
         expect(
-            getCorridorView(hold, { ...readAfter, at: 500 }, 7, true)?.unknown,
+            getCorridorView(hold, { ...readAfter, at: 500 }, undefined, 7, true)
+                ?.unknown,
         ).toBe(true)
     })
 
     it("knows nothing since the siege without its holdings", () => {
-        expect(getCorridorView(hold, readAfter, 8, true)).toEqual({
+        expect(getCorridorView(hold, readAfter, undefined, 8, true)).toEqual({
             artifacts: null,
             unknown: true,
         })
-        expect(getCorridorView(undefined, undefined, 8, true)).toEqual({
+        expect(
+            getCorridorView(undefined, undefined, undefined, 8, true),
+        ).toEqual({
             artifacts: null,
             unknown: true,
         })
     })
 
     it("never warns without the companion", () => {
-        expect(getCorridorView(hold, undefined, 7, false)).toEqual({
+        expect(getCorridorView(hold, undefined, undefined, 7, false)).toEqual({
             artifacts: ["1001", "1002"],
             unknown: false,
         })
     })
 
     it("leaves the task as set up without the companion", () => {
-        expect(getCorridorView(hold, undefined, 8, false)).toBeNull()
-        expect(getCorridorView(undefined, undefined, 8, false)).toBeNull()
+        expect(getCorridorView(hold, undefined, undefined, 8, false)).toBeNull()
+        expect(
+            getCorridorView(undefined, undefined, undefined, 8, false),
+        ).toBeNull()
     })
 })
 
@@ -108,12 +126,14 @@ describe("withCorridorView", () => {
         expect(next[1]).toBe(groups[1])
     })
 
-    it("says when none is held", () => {
+    it("shows the pity corridor's chests when none is held", () => {
         expect(withCorridorView(groups, [])[0].tasks).toEqual([
             expect.objectContaining({
-                id: "corridors",
-                cap: 0,
-                subtitle: "None held",
+                id: "corridors:pity",
+                name: "Pity Corridor",
+                subtitle: "Chests",
+                reset: "siege",
+                cap: 3,
             }),
         ])
     })
@@ -134,6 +154,22 @@ describe("getCorridorsUsed", () => {
         expect(
             getCorridorsUsed(hold, { period: 7, at: 500, artifacts: [] }),
         ).toBeNull()
+    })
+})
+
+describe("getPityUsed", () => {
+    const none = { ...hold, artifacts: [] }
+
+    it("counts the chests claimed", () => {
+        expect(getPityUsed(none, { at: 2000, left: 3 })).toBe(0)
+        expect(getPityUsed(none, { at: 2000, left: 1 })).toBe(2)
+        expect(getPityUsed(none, { at: 2000, left: 0 })).toBe(3)
+    })
+
+    it("is unknown before a read since the siege, or with corridors held", () => {
+        expect(getPityUsed(none, undefined)).toBeNull()
+        expect(getPityUsed(none, { at: 500, left: 0 })).toBeNull()
+        expect(getPityUsed(hold, { at: 2000, left: 0 })).toBeNull()
     })
 })
 

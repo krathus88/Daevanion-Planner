@@ -1,5 +1,5 @@
 import { parseTrackerData } from "@tracker/storage/trackerData"
-import type { CorridorRecord, TaskCount, TrackerData } from "@tracker/types"
+import type { TaskCount, TrackerData } from "@tracker/types"
 
 // The newer side's entries in its order, then the older side's missing ones.
 const mergeById = <T extends { id: string }>(
@@ -136,9 +136,9 @@ const mergeArena = (
 }
 
 // Per server or character, the record seen last.
-const mergeCorridors = (
-    newer: Record<string, CorridorRecord>,
-    older: Record<string, CorridorRecord>,
+const mergeLastSeen = <T extends { at: number }>(
+    newer: Record<string, T>,
+    older: Record<string, T>,
 ) => {
     const merged = { ...newer }
 
@@ -181,14 +181,15 @@ export const mergeTrackerData = (newer: unknown, older: unknown) => {
         cubeKeys: { ...olderData.cubeKeys, ...newerData.cubeKeys },
         seasonCoins: { ...olderData.seasonCoins, ...newerData.seasonCoins },
         arena: mergeArena(newerData.arena, olderData.arena),
-        corridorHolds: mergeCorridors(
+        corridorHolds: mergeLastSeen(
             newerData.corridorHolds,
             olderData.corridorHolds,
         ),
-        corridorsLeft: mergeCorridors(
+        corridorsLeft: mergeLastSeen(
             newerData.corridorsLeft,
             olderData.corridorsLeft,
         ),
+        pityLeft: mergeLastSeen(newerData.pityLeft, olderData.pityLeft),
         // Declined on either side stays declined.
         declined: [...new Set([...newerData.declined, ...olderData.declined])],
         // Per character, the newer side's note.
