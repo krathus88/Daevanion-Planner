@@ -82,6 +82,7 @@ const VALUE = {
     cubeKeys: { a: 3 },
     seasonCoins: {},
     corridorsLeft: {},
+    pityLeft: {},
     corridorHolds: {},
     membership: false,
     minimized: [],
@@ -187,6 +188,27 @@ describe("the shared trackers", () => {
         expect(module.readSharedTrackers()[0]?.data.characters).toBe(
             before?.data.characters,
         )
+    })
+
+    it("shows game data that came while the owner's site was closed", async () => {
+        const module = await load()
+
+        await watch(module)
+
+        const snapshot = {
+            v: 1,
+            character: { name: "Aria", server: 1301, class: 30 },
+            items: { "1": { "630900003": 9 } },
+        }
+
+        db.rows = [{ owner_id: "ashe", value: { ...VALUE, game: [snapshot] } }]
+        db.changeHandler?.({ eventType: "UPDATE", new: { owner_id: "ashe" } })
+
+        await vi.waitFor(() => {
+            expect(module.readSharedTrackers()[0]?.data.cubeKeys).toEqual({
+                a: 9,
+            })
+        })
     })
 
     it("drops a view taken back", async () => {

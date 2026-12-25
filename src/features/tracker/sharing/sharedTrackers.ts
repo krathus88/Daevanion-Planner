@@ -9,11 +9,13 @@ import {
 import { parseTrackerData } from "@tracker/storage/trackerData"
 import type { TrackerData } from "@tracker/types"
 import type { RealtimeChannel } from "@supabase/supabase-js"
+import { applySharedGame } from "./applySharedGame"
 
 // Another member's tracker as they share it with the user: a database
 // trigger keeps a copy per viewer (tracker_views) with only the characters
 // they show this viewer, no notes, plus the companion's item levels and
-// power scores for them.
+// power scores for them. `data` has the companion's newer game data applied
+// (applySharedGame), so it's current while the owner's site is closed.
 export type SharedTracker = {
     ownerId: string
     data: TrackerData
@@ -51,18 +53,15 @@ const getUserId = () => {
 
 export const toSharedTracker = (row: ViewRow): SharedTracker => {
     const value = row.value
-    const gear =
-        typeof value === "object" &&
-        value !== null &&
-        !Array.isArray(value) &&
-        typeof value.gear === "string"
-            ? value.gear
-            : ""
+    const view =
+        typeof value === "object" && value !== null && !Array.isArray(value)
+            ? value
+            : {}
 
     return {
         ownerId: row.owner_id,
-        data: parseTrackerData(value),
-        gear: gear,
+        data: applySharedGame(parseTrackerData(value), view.game),
+        gear: typeof view.gear === "string" ? view.gear : "",
     }
 }
 

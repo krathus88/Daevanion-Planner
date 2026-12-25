@@ -240,6 +240,7 @@ export type Database = {
         Returns: string
       }
       share_tracker_back: { Args: { p_other: string }; Returns: undefined }
+      tracker_game_row: { Args: { v: Json }; Returns: Json }
       tracker_pick: { Args: { keep: string[]; obj: Json }; Returns: Json }
       whitelist_access_token: { Args: { event: Json }; Returns: Json }
     }
